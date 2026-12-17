@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>สร้าง QR ประจำกิจกรรม · Rider On Tour</title>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F2F5F8;--surface:#fff;--ink:#0D1B2A;--muted:#566475;--line:#D7DFE7;--accent:#0B6B73;--focus:#E8590C;--display:'Anuphan','IBM Plex Sans Thai','Noto Sans Thai',system-ui,sans-serif;--body:'IBM Plex Sans Thai','Noto Sans Thai',system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--body)}
+header{background:var(--accent);color:#fff;padding:12px 20px;font:600 16px var(--display)}
+main{max-width:1040px;margin:0 auto;padding:20px;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+h1{font:700 22px var(--display);margin:0 0 4px}h2{font:600 17px var(--display);margin:0 0 10px}
+label{display:grid;gap:5px;margin:12px 0;font-weight:500}input,select{font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);width:100%}
+.hint{color:var(--muted);font-size:13px;margin:4px 0 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.btn{padding:10px 16px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font:600 14px var(--body);cursor:pointer}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.poster{background:#fff;border:1px solid var(--line);border-radius:14px;padding:32px 28px;text-align:center;max-width:520px;margin:0 auto}
+.poster h2{font:700 30px/1.2 var(--display);color:var(--accent);margin:0}.poster .sub{font-size:18px;margin:6px 0 16px}
+.poster svg{width:min(320px,80%);height:auto}.poster .ev{font:600 20px var(--display);margin-top:12px}.poster .meta{color:var(--muted);margin-top:6px}
+.poster .steps{display:flex;justify-content:center;gap:14px;margin-top:16px;font-size:14px;flex-wrap:wrap}.poster .steps span{background:#EAF4F5;border-radius:99px;padding:5px 12px}
+.warn{background:#FFF3CD;color:#5C4400;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
+.cnt{font:700 40px var(--display);color:var(--accent)}
+@media print{body{background:#fff}header,.card.ctl,.noprint{display:none!important}main{display:block;padding:0}.poster{border:0;max-width:none;padding:40px 30px}.poster h2{font-size:44px}.poster .sub{font-size:24px}.poster svg{width:420px}.poster .ev{font-size:28px}.poster .steps{font-size:18px}}
+.dev{background:#FFF3CD;color:#5C4400;font:600 13px var(--body);border-radius:99px;padding:2px 10px;margin-left:8px;white-space:nowrap}
+</style>
+</head>
+<body>
+<header>Rider On Tour · สร้าง QR ประจำกิจกรรม <span class="dev">อยู่ระหว่างพัฒนา</span></header>
+<main>
+<section class="card ctl">
+  <h1>ข้อมูลกิจกรรม</h1><p class="hint">1 กิจกรรม = 1 QR (จังหวัด + แพลตฟอร์ม + วันที่) ข้อมูลที่ไรเดอร์ตอบจะถูกจัดเป็นกิจกรรมนั้นในแดชบอร์ดอัตโนมัติ</p>
+  <label>จังหวัด<select id="prov"><option>กรุงเทพมหานคร</option><option>สมุทรปราการ</option><option>นนทบุรี</option><option>ปทุมธานี</option><option>อยุธยา</option><option>อ่างทอง</option><option>ลพบุรี</option><option>สิงห์บุรี</option><option>ชัยนาท</option><option>สระบุรี</option><option>ชลบุรี</option><option>ระยอง</option><option>จันทบุรี</option><option>ตราด</option><option>ฉะเชิงเทรา</option><option>ปราจีนบุรี</option><option>นครนายก</option><option>สระแก้ว</option><option>นครราชสีมา</option><option>บุรีรัมย์</option><option>สุรินทร์</option><option>ศรีสะเกษ</option><option>อุบลราชธานี</option><option>ยโสธร</option><option>ชัยภูมิ</option><option>อำนาจเจริญ</option><option>บึงกาฬ</option><option>หนองบัวลำภู</option><option>ขอนแก่น</option><option>อุดรธานี</option><option>เลย</option><option>หนองคาย</option><option>มหาสารคาม</option><option>ร้อยเอ็ด</option><option>กาฬสินธุ์</option><option>สกลนคร</option><option>นครพนม</option><option>มุกดาหาร</option><option>เชียงใหม่</option><option>ลำพูน</option><option>ลำปาง</option><option>อุตรดิตถ์</option><option>แพร่</option><option>น่าน</option><option>พะเยา</option><option>เชียงราย</option><option>แม่ฮ่องสอน</option><option>นครสวรรค์</option><option>อุทัยธานี</option><option>กำแพงเพชร</option><option>ตาก</option><option>สุโขทัย</option><option>พิษณุโลก</option><option>พิจิตร</option><option>เพชรบูรณ์</option><option>ราชบุรี</option><option>กาญจนบุรี</option><option>สุพรรณบุรี</option><option>นครปฐม</option><option>สมุทรสาคร</option><option>สมุทรสงคราม</option><option>เพชรบุรี</option><option>ประจวบคีรีขันธ์</option><option>นครศรีธรรมราช</option><option>กระบี่</option><option>พังงา</option><option>ภูเก็ต</option><option>สุราษฎร์ธานี</option><option>ระนอง</option><option>ชุมพร</option><option>สงขลา</option><option>สตูล</option><option>ตรัง</option><option>พัทลุง</option><option>ปัตตานี</option><option>ยะลา</option><option>นราธิวาส</option></select></label>
+  <label>แพลตฟอร์ม<select id="plat"><option value="Grab">Grab</option><option value="Lineman">Line Man</option><option value="Shopee Food">Shopee Food</option></select></label>
+  <label>วันที่จัดกิจกรรม<input type="date" id="date"></label>
+  <label>ชื่อกิจกรรมที่พิมพ์บนโปสเตอร์ (ไม่บังคับ)<input type="text" id="title" placeholder="เช่น Rider On Tour ขอนแก่น"></label>
+  <label>ที่อยู่หน้าเว็บของฟอร์ม<input type="text" id="base"><span class="hint">ค่าเริ่มต้นคือหน้า form.html ในเว็บเดียวกันนี้ ถ้าย้ายเว็บให้แก้ตรงนี้</span></label>
+  <div class="row"><button class="btn primary" id="print">พิมพ์โปสเตอร์ (A4)</button><button class="btn" id="png">ดาวน์โหลดรูป QR</button><button class="btn" id="copy">คัดลอกลิงก์</button></div>
+  <p class="hint" id="lnk" style="word-break:break-all;margin-top:12px"></p>
+  <div class="warn" id="warn"></div>
+</section>
+<section>
+  <p class="noprint" style="text-align:center;margin:0 0 10px"><span class="dev">อยู่ระหว่างพัฒนา</span> <span class="hint">ส่วนสแกนเพื่อประเมินสุขภาพยังอยู่ระหว่างพัฒนา (ป้ายนี้ไม่ติดไปกับโปสเตอร์ที่พิมพ์)</span></p>
+  <div class="poster" id="poster"><h2>สแกนเพื่อประเมินสุขภาพ</h2><p class="sub">ฟรี · ใช้เวลา 8–10 นาที · ดูผลของตัวเองได้ทันที</p><div id="qr"></div><div class="ev" id="evt"></div><div class="meta" id="meta"></div>
+  <div class="steps"><span>1 เปิดกล้องมือถือ</span><span>2 สแกน QR</span><span>3 ตอบคำถาม</span></div><p class="meta" style="font-size:13px;margin-top:14px">ไม่ต้องกรอกชื่อจริง · ข้อมูลใช้สรุปภาพรวม ไม่เปิดเผยรายบุคคล</p></div>
+  <div class="card noprint" style="margin-top:16px;text-align:center"><p class="hint">จำนวนคำตอบที่ส่งเข้ามาแล้วทั้งหมด</p><div class="cnt" id="cnt">–</div><p class="hint" id="cntnote"></p><button class="btn" id="rf">รีเฟรชตัวเลข</button></div>
+</section>
+</main>
+<script src="config.js"></script>
+<script src="qrcode.js"></script>
+<script>
+(function(){
+  const $=(i)=>document.getElementById(i), CFG=window.ROT_CONFIG||{};
+  $('date').value=new Date(Date.now()+7*3600e3).toISOString().slice(0,10);
+  $('base').value=location.href.replace(/[#?].*$/,'').replace(/[^\/]*$/,'form.html');
+  const THD=(d)=>{const m=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];const a=d.split('-');return +a[2]+' '+m[+a[1]-1]+' '+(+a[0]+543)};
+  function url(){const u=new URL($('base').value||'form.html',location.href);u.searchParams.set('p',$('prov').value);u.searchParams.set('f',$('plat').value);u.searchParams.set('d',$('date').value);return u.toString();}
+  function draw(){
+    const u=url();$('lnk').textContent=u;
+    const q=qrcode(0,'M');q.addData(u);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true});
+    $('evt').textContent=$('title').value||('Rider On Tour '+$('prov').value);
+    $('meta').textContent=$('prov').value+' · '+$('plat').selectedOptions[0].text+' · '+THD($('date').value);
+    const w=[];if(!CFG.endpoint)w.push('ยังไม่ได้ตั้งค่า endpoint ใน config.js ฟอร์มจะอยู่ในโหมดทดลองและไม่ส่งข้อมูลไปที่ใด');if(/^(file|http:\/\/(localhost|127))/.test(u)||u.indexOf('127.0.0.1')>=0)w.push('ลิงก์นี้เป็นที่อยู่ในเครื่องของคุณ คนอื่นสแกนแล้วจะเปิดไม่ได้ ให้เปิดหน้านี้จากเว็บที่อัปโหลดขึ้น GitHub Pages แล้ว');
+    w.push('QR ใช้ส่งคำตอบได้ภายใน 2 วันจากวันที่กิจกรรม เพื่อไม่ให้ข้อมูลผิดกิจกรรม');$('warn').innerHTML=w.map(x=>'<div>• '+x+'</div>').join('');
+  }
+  ['prov','plat','date','title','base'].forEach(i=>$(i).addEventListener('input',draw));
+  $('print').onclick=()=>print();
+  $('copy').onclick=()=>{try{navigator.clipboard.writeText(url());$('copy').textContent='คัดลอกแล้ว'}catch(e){prompt('คัดลอกลิงก์',url())}setTimeout(()=>$('copy').textContent='คัดลอกลิงก์',1500)};
+  $('png').onclick=()=>{const s=new XMLSerializer().serializeToString($('qr').firstChild);const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=1000;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1000,1000);x.imageSmoothingEnabled=false;x.drawImage(img,0,0,1000,1000);c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='QR-'+$('prov').value+'-'+$('date').value+'.png';document.body.appendChild(a);a.click();a.remove()})};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)};
+  function count(){if(!CFG.endpoint){$('cnt').textContent='–';$('cntnote').textContent='ยังไม่ได้เชื่อม Google Sheet';return}$('cntnote').textContent='กำลังโหลด…';fetch(CFG.endpoint+'?action=count').then(r=>r.json()).then(j=>{$('cnt').textContent=j.ok?j.n.toLocaleString('en-US'):'–';$('cntnote').textContent=j.ok?'อัปเดตล่าสุด '+new Date().toLocaleTimeString('th-TH'):j.error}).catch(()=>{$('cntnote').textContent='เชื่อมต่อไม่ได้'})}
+  $('rf').onclick=count;draw();count();
+})();
+</script>
+</body>
+</html>

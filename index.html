@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rider On Tour dashboard</title>
+<meta name="claude:search" content="แดชบอร์ดสุขภาพไรเดอร์ส่งอาหารจากกิจกรรม Rider On Tour ในหลายจังหวัด มีมุมมองผู้บริหารที่สรุปภาพรวมเป็นกราฟ และมุมมองวิชาการที่มีตารางสถิติ เกณฑ์ และการแปรผล ผู้ใช้กรองตามแพลตฟอร์มและภาค อัปโหลดไฟล์ Excel เพื่ออัปเดตข้อมูล ดีไซน์โทนเขียวน้ำทะเลแบบแดชบอร์ดข้อมูลสาธารณสุข">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="var(--accent)"/><path d="M9 24c4-1 4-7 8-7s4 6 8 3" fill="none" stroke="var(--accent-ink)" stroke-width="2.4" stroke-linecap="round"/><circle cx="9" cy="24" r="2.6" fill="var(--accent-ink)"/><circle cx="25" cy="11" r="3" fill="none" stroke="var(--accent-ink)" stroke-width="2.2"/></svg>
+      <div><b>Rider On Tour</b><span>สุขภาพไรเดอร์</span></div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="มุมมอง">
+      <button role="tab" id="tab-exec" data-view="exec" aria-selected="true">ผู้บริหาร</button>
+      <button role="tab" id="tab-academic" data-view="academic" aria-selected="false">วิชาการ</button>
+      <button role="tab" id="tab-me" data-view="me" aria-selected="false">ของฉัน <span class="dev">อยู่ระหว่างพัฒนา</span></button>
+    </nav>
+    <div class="acts">
+      <button class="btn primary" id="btnUp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 20h16"/></svg>อัปเดตข้อมูล</button>
+      <button class="btn" id="btnShare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/></svg>แชร์ลิงก์</button>
+      <button class="btn icon" id="btnTheme" aria-label="สลับโหมดมืด/สว่าง"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg></button>
+      <button class="btn" id="btnLogin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>เข้าสู่ระบบ <span class="dev">อยู่ระหว่างพัฒนา</span></button>
+    </div>
+  </div>
+</header>
+
+<section class="rail" aria-label="ตัวกรอง">
+  <div class="wrap">
+    <div class="chips" id="chipsPlat" role="group" aria-label="แพลตฟอร์ม">
+      <button class="chip" data-plat="-1" aria-pressed="true">ทุกแพลตฟอร์ม</button>
+      <button class="chip" data-plat="0" aria-pressed="false">Grab</button>
+      <button class="chip" data-plat="1" aria-pressed="false">Line Man</button>
+      <button class="chip" data-plat="2" aria-pressed="false">Shopee Food</button>
+    </div>
+    <label class="fld" for="selReg">ภาค
+      <select id="selReg"><option value="">ทุกภาค</option></select></label>
+    <label class="fld" for="dFrom">ตั้งแต่วันที่
+      <input type="date" id="dFrom"></label>
+    <label class="fld" for="dTo">ถึงวันที่
+      <input type="date" id="dTo"></label>
+    <button class="btn sm" id="dClear" type="button" style="align-self:end">ล้างช่วงเวลา</button>
+    <label class="fld" for="selJob">อาชีพไรเดอร์
+      <select id="selJob"><option value="">ทั้งหมด</option><option value="0">อาชีพหลัก</option><option value="1">อาชีพเสริม</option></select></label>
+    <label class="fld" for="selTm">เกณฑ์ TMHI-15
+      <select id="selTm"><option value="dmh">กรมสุขภาพจิต (≤28 / 29–35 / ≥36)</option><option value="nat">รายงานระดับชาติ 2561 (≤27 / 28–34 / ≥35)</option><option value="docx">เอกสารโครงการ (&lt;22 / 22–34 / ≥35)</option></select></label>
+    <span class="flag" id="tmFlag" title="เกณฑ์หลักคือของกรมสุขภาพจิต (TMHI-15 Version 2007) ซึ่งแปลงเป็นสเกล 0–45 แล้ว">ไม่ใช่เกณฑ์หลัก</span>
+    <div class="stat" id="stat">กำลังโหลดข้อมูล…</div>
+  </div>
+</section>
+
+<main class="wrap">
+<!-- ===================== EXECUTIVE ===================== -->
+<section class="view on" id="v-exec" aria-labelledby="tab-exec">
+  <div class="head"><div><h1>ภาพรวมสุขภาพไรเดอร์</h1><p id="execSub"></p></div></div>
+  <div class="grid" style="margin-top:0">
+    <article class="card c3 kpi"><span class="l">ไรเดอร์ที่ได้รับการประเมิน</span><span class="n" id="k1">–</span><span class="s" id="k1s"></span></article>
+    <article class="card c3 kpi"><span class="l">กิจกรรมที่จัด</span><span class="n" id="k2">–</span><span class="s" id="k2s"></span></article>
+    <article class="card c3 kpi"><span class="l">อายุเฉลี่ย (ปี)</span><span class="n" id="k3">–</span><span class="s" id="k3s"></span></article>
+    <article class="card c3 kpi"><span class="l">ทำเป็นอาชีพหลัก</span><span class="n" id="k4">–</span><span class="s" id="k4s"></span></article>
+  </div>
+  <div class="grid" id="msgs"></div>
+  <div class="grid">
+    <article class="card c7"><header><h2>ปัญหาที่พบบ่อยที่สุด</h2><p>ร้อยละของไรเดอร์ที่เข้าเกณฑ์ เรียงจากมากไปน้อย สีบอกหมวด</p></header><div class="cv" style="height:410px"><canvas id="cRank" aria-label="กราฟแท่งอันดับปัญหาสุขภาพ" role="img"></canvas></div><div class="legend" id="lgRank"></div></article>
+    <article class="card c5"><header><h2>โปรไฟล์ 6 มิติสุขภาพ</h2><p>สัดส่วนไรเดอร์ในแต่ละระดับ สีเข้มคือเสี่ยงมากขึ้น</p></header><div class="cv" style="height:340px"><canvas id="cDom" aria-label="กราฟแท่งซ้อนหกมิติ" role="img"></canvas></div><div class="legend" id="lgDom"></div></article>
+  </div>
+  <div class="grid">
+    <article class="card c5"><header><h2>จุดปวดเมื่อยตามร่างกาย</h2><p>ร้อยละที่ปวดระดับปานกลางขึ้นไป</p></header><div class="body"><div id="bodymap"></div><div id="bodyList"></div></div><p class="note">ตำแหน่งในภาพเป็นการประมาณเพื่อให้เห็นภาพรวม</p></article>
+    <article class="card c7"><header><h2>สิทธิสุขภาพกับการตรวจสุขภาพ</h2><p>ความถี่ในการตรวจสุขภาพ แยกตามสิทธิที่ใช้</p></header><div class="cv" style="height:300px"><canvas id="cRights" aria-label="กราฟแท่งซ้อนการตรวจสุขภาพตามสิทธิ" role="img"></canvas></div><div class="legend" id="lgRights"></div></article>
+  </div>
+  <div class="grid">
+    <article class="card c7"><header><h2>เปรียบเทียบตามแพลตฟอร์ม</h2><p>ร้อยละของไรเดอร์ในแต่ละตัวชี้วัด แถบสีเข้มคือสูงกว่าเพื่อนในแถว</p></header><div class="tw" id="heat"></div></article>
+    <article class="card c5"><header><h2>จำนวนผู้ประเมินรายเดือน</h2><p>แท่งคือรายเดือนแยกแพลตฟอร์ม เส้นคือยอดสะสม</p></header><div class="cv" style="height:300px"><canvas id="cTime" aria-label="กราฟจำนวนผู้ประเมินรายเดือน" role="img"></canvas></div></article>
+  </div>
+  <div class="grid">
+    <article class="card c6"><header><h2>น้ำมันแพงกระทบอะไร</h2><p>ร้อยละที่เลือก (เลือกได้หลายข้อ)</p></header><div class="cv" style="height:250px"><canvas id="cFuelI" aria-label="กราฟผลกระทบน้ำมันแพง" role="img"></canvas></div></article>
+    <article class="card c6"><header><h2>อยากให้ช่วยอย่างไร</h2><p>ร้อยละที่เลือก (เลือกได้หลายข้อ)</p></header><div class="cv" style="height:250px"><canvas id="cFuelS" aria-label="กราฟข้อเสนอความช่วยเหลือ" role="img"></canvas></div></article>
+  </div>
+  <div class="grid">
+    <article class="card c12"><header><h2>จังหวัดที่มีผู้ประเมินมากที่สุด</h2><p>10 อันดับแรก</p></header><div class="cv" style="height:300px"><canvas id="cProv" aria-label="กราฟแท่งจังหวัด" role="img"></canvas></div></article>
+  </div>
+</section>
+
+<!-- ===================== ACADEMIC ===================== -->
+<section class="view" id="v-academic" aria-labelledby="tab-academic">
+  <div class="head"><div><h1>รายละเอียดเชิงวิชาการ</h1><p id="acSub"></p></div></div>
+  <div class="grid" style="margin-top:0">
+    <article class="card c12"><header><h2>สรุปการแปรผล</h2><p>ข้อความสร้างจากข้อมูลตามตัวกรองที่เลือก ใช้เป็นร่างสำหรับบทผลการวิจัย</p></header><ol class="interp" id="interp"></ol></article>
+    <article class="card c12"><header><h2>เครื่องมือและเกณฑ์การให้คะแนน</h2></header>
+      <details><summary>ดัชนีรวม 6 มิติ (16–48 คะแนน)</summary><ul>
+        <li>BMI (ถ่วง 3): 18.5–22.9 = 1 คะแนน, 23–24.9 = 2 คะแนน, ผอมหรืออ้วน (&lt;18.5 หรือ ≥25) = 3 คะแนน</li>
+        <li>สูบและดื่ม (ถ่วง 2): ไม่สูบไม่ดื่ม = 1, อย่างใดอย่างหนึ่ง = 2, ทั้งสองอย่าง = 3</li>
+        <li>สุขภาพจิต TMHI-15 (ถ่วง 3): ดีกว่าคนทั่วไป = 1, เท่าคนทั่วไป = 2, ต่ำกว่า = 3</li>
+        <li>การนอน ISI 7 ข้อ (ถ่วง 3): 0–7 = 1, 8–14 = 2, ≥15 = 3</li>
+        <li>พฤติกรรมเสี่ยงอุบัติเหตุ 10 ข้อ (ถ่วง 2): 0–9 = 1, 10–14 = 2, 15–20 = 3</li>
+        <li>ปวดเมื่อย (ถ่วง 3): กลุ่ม 1 = 1, กลุ่ม 2–3 = 2, กลุ่ม 4–5 = 3</li>
+        <li>แปลผลรวม: A 16–20 สุขภาพปกติ, B 21–40 เสี่ยงน้อยถึงปานกลาง, C 41–48 เสี่ยงมาก</li></ul></details>
+      <details><summary>ข้อจำกัดของเกณฑ์ที่พบระหว่างคำนวณ</summary><ul>
+        <li>เกณฑ์ปวดเมื่อยไม่ครอบคลุมทุกรูปแบบคำตอบ เช่น ปวดปานกลางขึ้นไปแต่ไม่มีอาการร่วม จึงจัดกลุ่มไม่ได้ (ดูสัดส่วนในหัวข้อ "คุณภาพข้อมูล")</li>
+        <li>เกณฑ์ TMHI-15 หลักคือของกรมสุขภาพจิต (51–60 / 44–50 / ≤43 บนสเกล 15–60 หรือ ≤28 / 29–35 / ≥36 บนสเกล 0–45 ที่ข้อมูลนี้ใช้) เกณฑ์ &lt;22 ในเอกสารโครงการไม่พบที่มา และเกณฑ์ ≤27 ของรายงานระดับชาติ 2561 ต่างจากเกณฑ์ทางการ 1 คะแนน จึงให้สลับดูได้เพื่อเปรียบเทียบเท่านั้น</li>
+        <li>BMI ช่วง 22.90–23.0 ไม่มีกลุ่มรองรับ ระบบปัดทศนิยม 1 ตำแหน่งก่อนจัดกลุ่ม</li>
+        <li>ผู้ตอบ 4 คนไม่ตอบข้อพฤติกรรมเสี่ยงบางข้อ จึงไม่คำนวณคะแนนข้อนี้ของคนเหล่านั้น</li></ul></details>
+    </article>
+    <article class="card c12"><header><h2>ตารางเปรียบเทียบกลุ่ม</h2><p>ร้อยละหรือค่าเฉลี่ย (SD) แยกตามกลุ่ม พร้อมค่า p และขนาดอิทธิพล (Cramér's V) เครื่องหมาย ✱ คือผ่านการปรับ Bonferroni</p></header>
+      <div class="rail" style="border:0;background:none;margin:-4px 0 6px"><label class="fld" for="selGrp">เปรียบเทียบตาม
+        <select id="selGrp"><option value="plat">แพลตฟอร์ม</option><option value="sex">เพศ</option><option value="job">อาชีพหลัก/เสริม</option><option value="ag">กลุ่มอายุ</option><option value="reg">ภาค</option></select></label></div>
+      <div class="tw" id="t1"></div><p class="note" id="t1note"></p></article>
+    <article class="card c6"><header><h2>ความชุกพร้อมช่วงความเชื่อมั่น 95%</h2><p>Wilson interval ตามตัวกรองที่เลือก</p></header><div class="tw" id="prev"></div></article>
+    <article class="card c6"><header><h2>สหสัมพันธ์ระหว่างมิติ (Spearman ρ)</h2><p>ค่า TMHI สูงคือดี ส่วนตัวแปรอื่นสูงคือเสี่ยงมากขึ้น</p></header><div class="tw" id="corr"></div><p class="note">ข้อมูลตัดขวางและรายงานด้วยตนเอง บอกความสัมพันธ์ ไม่บอกเหตุและผล</p></article>
+    <article class="card c6"><header><h2>การกระจายคะแนน TMHI-15</h2><p>สีแท่งตามเกณฑ์ที่เลือก</p></header><div class="cv" style="height:260px"><canvas id="cHistT" aria-label="ฮิสโทแกรม TMHI" role="img"></canvas></div></article>
+    <article class="card c6"><header><h2>การกระจายคะแนนการนอน (ISI)</h2><p>สีแท่งตามระดับอาการนอนไม่หลับ</p></header><div class="cv" style="height:260px"><canvas id="cHistS" aria-label="ฮิสโทแกรมการนอน" role="img"></canvas></div></article>
+    <article class="card c6"><header><h2>พฤติกรรมเสี่ยงอุบัติเหตุรายข้อ</h2><p>ร้อยละที่ตอบ ไม่เคย / เคยบ้าง / เคยบ่อยครั้ง</p></header><div class="cv" style="height:380px"><canvas id="cAcc" aria-label="กราฟพฤติกรรมเสี่ยงรายข้อ" role="img"></canvas></div></article>
+    <article class="card c6"><header><h2>ระดับปวดเมื่อยรายตำแหน่ง</h2><p>ร้อยละที่ตอบ ไม่เลย / เล็กน้อย / ปานกลาง / มาก</p></header><div class="cv" style="height:380px"><canvas id="cPain" aria-label="กราฟปวดเมื่อยรายตำแหน่ง" role="img"></canvas></div></article>
+    <article class="card c12"><header><h2>คะแนนรวม A / B / C</h2><p>คนที่ประเมินไม่ได้บางมิติจะแสดงเป็นช่วง ไม่เดาค่า</p></header><div id="comp"></div></article>
+    <article class="card c12"><header><h2>คุณภาพข้อมูลและข้อจำกัด</h2></header><div id="dq"></div></article>
+  </div>
+</section>
+
+<!-- ===================== ME (preview of login) ===================== -->
+<section class="view" id="v-me" aria-labelledby="tab-me">
+  <div class="head"><div><h1>ข้อมูลของฉัน <span class="dev">อยู่ระหว่างพัฒนา</span></h1><p>หน้านี้แสดงสิ่งที่ไรเดอร์แต่ละคนจะเห็นเมื่อระบบล็อกอินพร้อม ตอนนี้ใช้แถวตัวอย่างที่ตัดชื่อออกแล้ว</p></div></div>
+  <div class="grid" style="margin-top:0">
+    <article class="card c4"><header><h2>เข้าสู่ระบบ</h2><p>ไรเดอร์ดูและอัปเดตข้อมูลของตนเองได้</p></header>
+      <div style="display:grid;gap:8px">
+        <button class="btn" disabled style="opacity:.6;cursor:not-allowed">เข้าสู่ระบบด้วย LINE (อยู่ระหว่างพัฒนา)</button>
+        <button class="btn" disabled style="opacity:.6;cursor:not-allowed">เข้าสู่ระบบด้วยเบอร์โทร (อยู่ระหว่างพัฒนา)</button>
+      </div>
+      <label class="fld" for="selMe" style="margin-top:16px;display:grid;gap:6px">ดูตัวอย่างของผู้ตอบรหัส<select id="selMe"></select></label>
+      <p class="note">รหัสผู้ตอบเป็นเลขลำดับแถว ไม่มีชื่อหรือข้อมูลระบุตัวตน</p></article>
+    <article class="card c8"><header><h2>ภาพรวม 6 มิติของฉัน</h2><p>คะแนนความเสี่ยง 1–3 เทียบกับค่าเฉลี่ยของไรเดอร์ทั้งหมด (ยิ่งออกนอกยิ่งเสี่ยง)</p></header>
+      <div class="grid" style="margin:0"><div class="c6"><div class="cv" style="height:280px"><canvas id="cRadar" aria-label="เรดาร์หกมิติ" role="img"></canvas></div></div><div class="c6" id="meList"></div></div></article>
+  </div>
+  <div class="grid"><article class="card c12"><header><h2>แผนพัฒนาระบบ</h2><p>GitHub Pages เป็นเว็บแบบคงที่ จึงต้องมีบริการหลังบ้านสำหรับล็อกอินและเก็บข้อมูลรายบุคคล</p></header>
+    <div class="road">
+      <div class="card"><span class="tag">ระยะที่ 1 · พร้อมในแบบจำลองนี้</span><h3 style="margin-top:8px">แดชบอร์ดสาธารณะ + อัปโหลด Excel</h3><p class="note">ลิงก์ดูได้ทุกคน อัปโหลดไฟล์รูปแบบเดิม ระบบคำนวณและตรวจรูปแบบไฟล์ให้</p></div>
+      <div class="card"><span class="tag">ระยะที่ 2</span><h3 style="margin-top:8px">ล็อกอินและสิทธิ์ผู้ใช้</h3><p class="note">ผู้ดูแลอัปเดตข้อมูล ผู้บริหารดูภาพรวม ไรเดอร์ดูเฉพาะของตนเอง (ใช้ Supabase หรือ Firebase ร่วมกับ GitHub Pages)</p></div>
+      <div class="card"><span class="tag">ระยะที่ 3</span><h3 style="margin-top:8px">ไรเดอร์กรอกและติดตามผลเอง</h3><p class="note">ประเมินซ้ำรายไตรมาส ดูแนวโน้มของตนเอง ได้คำแนะนำตามระดับความเสี่ยง</p></div>
+    </div></article></div>
+</section>
+</main>
+
+<!-- dialogs -->
+<div class="ov" id="dlgUp" role="dialog" aria-modal="true" aria-labelledby="upT"><div class="modal">
+  <h2 id="upT">อัปเดตข้อมูลจากไฟล์ Excel</h2>
+  <p class="muted">ใช้ไฟล์รูปแบบเดียวกับไฟล์ที่ส่งมา (ชีต "ข้อมูลรวม", 63 คอลัมน์) ระบบอ่านในเบราว์เซอร์ ไฟล์ไม่ถูกส่งออกไปที่ไหน</p>
+  <div class="drop" id="drop"><p>ลากไฟล์ .xlsx มาวางที่นี่</p><p class="muted" style="margin:6px 0 10px">หรือ</p><label class="btn" for="file" style="cursor:pointer">เลือกไฟล์</label><input type="file" id="file" accept=".xlsx,.xls" class="sr"></div>
+  <div id="upRes" style="margin-top:14px"></div>
+  <details><summary>ขั้นตอนอัปเดตให้ทุกคนเห็นบน GitHub</summary><ol class="steps">
+    <li>อัปโหลดไฟล์ Excel ที่นี่ แล้วกด "ดาวน์โหลด data.json"</li><li>นำ data.json ไปแทนที่ไฟล์เดิมในโฟลเดอร์เว็บของ repo แล้ว commit</li><li>ลิงก์เดิมแสดงข้อมูลใหม่ภายในไม่กี่นาที (อนาคตตั้ง GitHub Action ให้แปลง Excel เป็น data.json อัตโนมัติเมื่อ push ไฟล์ได้)</li></ol></details>
+  <div class="row"><button class="btn" id="upClose">ปิด</button></div></div></div>
+<div class="ov" id="dlgLogin" role="dialog" aria-modal="true" aria-labelledby="lgT"><div class="modal">
+  <h2 id="lgT">เข้าสู่ระบบ <span class="dev">อยู่ระหว่างพัฒนา</span></h2><p class="muted">ระบบเข้าสู่ระบบรายบุคคลอยู่ระหว่างพัฒนา ยังไม่เปิดใช้ เมื่อพร้อมจะเข้าได้ด้วย LINE หรือเบอร์โทร แล้วเห็นเฉพาะข้อมูลของตนเอง ผู้ดูแลจะมีสิทธิ์อัปเดตข้อมูลรวม</p>
+  <div class="row"><button class="btn" id="lgPrev">ดูตัวอย่างหน้าของฉัน</button><button class="btn" id="lgClose">ปิด</button></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script src="ui.js"></script>
+<script src="extra.js"></script>
+</body>
+</html>
