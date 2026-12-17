@@ -52,6 +52,11 @@
     Chart.defaults.color = css('--muted'); Chart.defaults.borderColor = css('--line'); Chart.defaults.font.family = '"IBM Plex Sans Thai",sans-serif'; Chart.defaults.font.size = 12;
     cfg.options = cfg.options || {}; cfg.options.maintainAspectRatio = false; cfg.options.animation = matchMedia('(prefers-reduced-motion: reduce)').matches ? false : { duration: 400 };
     cfg.plugins = (cfg.plugins || []).concat([segLabels, endLabels]);
+    if (cfg.options.indexAxis === 'y' && el.parentElement && el.parentElement.clientWidth < 560) { /* มือถือ: ตัดบรรทัดป้ายชื่อ */
+      const sc = cfg.options.scales = cfg.options.scales || {}; const y = sc.y = sc.y || {}; const t = y.ticks = y.ticks || {};
+      t.font = { size: 11 };
+      t.callback = function (v) { const s = String(this.getLabelForValue(v)); const out = []; let cur = ''; s.split(' ').forEach((w) => { if ((cur + ' ' + w).trim().length > 15 && cur) { out.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); }); if (cur) out.push(cur); if (out.length === 1 && s.length > 18) { out.length = 0; for (let i = 0; i < s.length; i += 16) out.push(s.slice(i, i + 16)); } return out; };
+    }
     S.charts[id] = new Chart(el.getContext('2d'), cfg);
   }
   const gridC = () => css('--line');
@@ -67,7 +72,6 @@
     S.Dnp = S.all.filter((d) => (!f.reg || d.reg === f.reg) && (f.job === '' || d.job === +f.job) && (!f.from || d.dateKey >= f.from) && (!f.to || d.dateKey <= f.to));
     S.D = S.Dnp.filter((d) => f.plat < 0 || d.plat === f.plat);
     $('stat').textContent = 'แสดง ' + nf(S.D.length) + ' จาก ' + nf(S.all.length) + ' คน';
-    $('tmFlag').style.display = S.f.tm === 'dmh' ? 'none' : 'inline-block';
     render();
   }
   function render() {
@@ -321,7 +325,6 @@
     document.querySelectorAll('#chipsPlat .chip').forEach((b) => (b.onclick = () => { S.f.plat = +b.dataset.plat; document.querySelectorAll('#chipsPlat .chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); applyFilters(); }));
     $('selReg').onchange = (e) => { S.f.reg = e.target.value; applyFilters(); };
     $('selJob').onchange = (e) => { S.f.job = e.target.value; applyFilters(); };
-    $('selTm').onchange = (e) => { S.f.tm = e.target.value; applyFilters(); };
     $('selGrp').onchange = (e) => { S.grp = e.target.value; render(); };
     $('selMe').onchange = render;
     $('dFrom').onchange = (e) => { S.f.from = e.target.value; applyFilters(); }; $('dTo').onchange = (e) => { S.f.to = e.target.value; applyFilters(); };
