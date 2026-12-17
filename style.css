@@ -201,3 +201,16 @@ html{-webkit-text-size-adjust:100%}
   .tw,.heat{overflow-x:auto}
 }
 @media (max-width:700px){.c3{grid-column:span 6!important}.kpi .v,.c3 .big{font-size:28px}}
+@media (min-width:701px){
+  .rail .wrap{gap:8px 14px;flex-wrap:nowrap}
+  .rail .chips{flex-wrap:nowrap;flex:none}
+  .chip{padding:5px 11px;font-size:13.5px;white-space:nowrap}
+  .rail .fld{font-size:13px;gap:6px;white-space:nowrap}
+  .rail .fld select,.rail .fld input[type=date]{padding:5px 8px;min-width:0}
+  .rail .fld input[type=date]{width:128px}
+  .rail #dClear{flex:none;white-space:nowrap}
+  .rail .stat{margin-left:auto;white-space:nowrap;flex:none;font-size:12.5px}
+}
+@media (min-width:701px) and (max-width:1360px){
+  .rail .wrap{flex-wrap:wrap}
+}
