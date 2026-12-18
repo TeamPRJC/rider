@@ -66,8 +66,9 @@
     return '<div class="sc-cards">' + KEYS.map((k) => info(p, k)).map((x) => '<div class="sc-card"><div class="sc-ct"><b>' + x.name + '</b><span class="pill">ถ่วง ×' + x.w + '</span></div><div><b>' + x.raw + '</b><br><span class="sc-note">' + x.cat + ' · รหัส ' + x.code + '</span></div><div class="sc-cf">' + ptPill(x) + '<span class="sc-note">× ' + x.w + ' =</span><b class="sc-box">' + x.wt + '</b></div></div>').join('') + '</div>';
   }
   function body(p) {
-    return '<div class="sc-wrap">' + summary(p) + '<details class="sc-det" open><summary>เปิดดูวิธีคิดทีละขั้น (ตามเอกสาร TOR)</summary>' + torTable(p) + cards(p) + totRow(p) +
-      '<p class="note">คะแนนแต่ละมิติ 1–3 (1 = เสี่ยงน้อย) คูณค่าถ่วง รวมได้ 16–48 · A 16–20, B 21–40, C 41–48 · ถ้าคำตอบบางมิติจัดระดับไม่ได้ จะแสดงเป็นช่วง ไม่เดาค่า</p></details></div>';
+    if (p.tot == null) return '<p class="muted">ผู้ตอบรหัส ' + rid4(p.rid) + ' มีข้อมูลไม่ครบทุกมิติ จึงไม่แสดงคะแนนรวม ลองเลือกรหัสอื่น</p>';
+    return '<div class="sc-wrap">' + summary(p) + '<details class="sc-det" open><summary>เปิดดูวิธีคิดทีละขั้น</summary>' + torTable(p) + cards(p) + totRow(p) +
+      '<p class="note">คะแนนแต่ละมิติ 1–3 (1 = เสี่ยงน้อย) คูณค่าถ่วง รวมได้ 16–48 · A 16–20, B 21–40, C 41–48</p></details></div>';
   }
   const find = (v) => S.all.find((d) => d.rid === +v);
 
@@ -76,7 +77,7 @@
     if (!$('xScore')) {
       $('comp').closest('.grid').insertAdjacentHTML('afterend', '<div class="grid"><article class="card c12" id="xScore"><header><h2>วิธีคิดคะแนนรายบุคคล</h2><p>สรุปผลก่อน แล้วเปิดดูวิธีคิดทีละขั้น ใช้รหัสลำดับแถว ไม่มีชื่อ</p></header>' +
         '<div class="sc-ctl"><label class="fld" for="selSc">เลือกตัวอย่าง<select id="selSc"></select></label><label class="fld" for="inSc">หรือพิมพ์รหัสผู้ตอบ (ตัวเลข)<input id="inSc" type="number" min="1" inputmode="numeric" placeholder="เช่น 41"></label></div><div id="scBody"></div></article></div>');
-      const ids = S.all.map((d) => d.rid).filter((_, i) => i % 275 === 40);
+      const ids = S.all.filter((d) => d.tot != null).map((d) => d.rid).filter((_, i) => i % 160 === 20);
       $('selSc').innerHTML = ids.map((r) => '<option value="' + r + '">' + rid4(r) + '</option>').join('');
       $('selSc').onchange = () => { $('inSc').value = ''; academic(); }; $('inSc').oninput = academic;
     }
@@ -107,8 +108,8 @@
     const bars = hr.map((x) => '<div class="sc-bar"><span>' + x[0] + '</span><div class="sc-track"><i style="width:' + Math.min(100, x[1]).toFixed(1) + '%"></i></div><b>' + p1(x[1]) + '%</b></div>').join('');
     const top = ['A', 'B', 'C'].sort((a, b) => cnt[b] - cnt[a])[0];
     $('xSumBody').innerHTML = '<div class="sc-ex"><div class="sc-exl">' + donut + '<div>' + leg + '</div></div><div class="sc-exr"><h3>สัดส่วนที่เสี่ยงมากในแต่ละมิติ</h3>' + bars +
-      '<p class="sc-sent">' + (n ? 'ส่วนใหญ่อยู่กลุ่ม <b>' + top + '</b> (' + GN[top] + ') ร้อยละ <b>' + p1(cnt[top] / n * 100) + '</b> · กลุ่ม C (เสี่ยงมาก) ร้อยละ <b>' + p1(cnt.C / n * 100) + '</b> · มิติที่เสี่ยงมากสูงสุดคือ <b>' + hr[0][0] + '</b> (กลุ่ม B กว้าง คือ 21–40 คะแนน จึงควรอ่านร่วมกับแท่งด้านขวา)' : 'ยังไม่มีผู้ตอบที่คำนวณคะแนนรวมครบ') + '</p></div></div>' +
-      '<p class="note">วงกลมนับเฉพาะผู้ที่คำนวณคะแนนรวมได้ครบ ' + nf(n) + ' คน (' + p1(n / N * 100) + '% ของ ' + nf(N) + ' คน) ส่วนอีก ' + nf(N - n) + ' คนมีคำตอบปวดเมื่อยที่เกณฑ์ยังจัดระดับไม่ได้ จึงไม่นับ (ดูรายละเอียดในมุมมองวิชาการ) · แท่งด้านขวา นับเฉพาะผู้ที่จัดระดับมิตินั้นได้</p>';
+      '<p class="sc-sent">' + (n ? 'ส่วนใหญ่อยู่กลุ่ม <b>' + top + '</b> (' + GN[top] + ') ร้อยละ <b>' + p1(cnt[top] / n * 100) + '</b> · กลุ่ม C (เสี่ยงมาก) ร้อยละ <b>' + p1(cnt.C / n * 100) + '</b> · มิติที่เสี่ยงมากสูงสุดคือ <b>' + hr[0][0] + '</b>' : 'ยังไม่มีผู้ตอบที่คำนวณคะแนนรวมครบ') + '</p></div></div>' +
+      '<p class="note">คะแนนรวมคำนวณจากผู้ตอบที่มีข้อมูลครบทุกมิติ ' + nf(n) + ' คน จากผู้ตอบทั้งหมด ' + nf(N) + ' คน (' + p1(n / N * 100) + '%) · แท่งด้านขวาคิดร้อยละจากผู้ที่มีข้อมูลในแต่ละมิติ</p>';
   }
 
   window.ROT_HOOKS = window.ROT_HOOKS || [];

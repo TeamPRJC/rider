@@ -40,7 +40,7 @@
     { k: 'tmhi', name: 'สุขภาพจิต (TMHI-15)', cats: [['ดีกว่าคนทั่วไป', 'b0'], ['เท่าคนทั่วไป', 'b0b'], ['ต่ำกว่าคนทั่วไป', 'b2']], of: (d) => (d.tc == null ? null : { 3: 0, 2: 1, 1: 2 }[d.tc]), adv: 'พูดคุยกับคนใกล้ชิด หรือสายด่วนสุขภาพจิต 1323' },
     { k: 'sleep', name: 'การนอน (ISI)', cats: [['ไม่มีอาการ 0–7', 'b0'], ['เริ่มมีอาการ 8–14', 'b1'], ['ปานกลาง 15–21', 'b2'], ['รุนแรง 22–28', 'b3']], of: (d) => (d.sc == null ? null : d.sc - 1), adv: 'ปรับเวลานอนให้คงที่ ลดคาเฟอีนช่วงเย็น' },
     { k: 'acc', name: 'พฤติกรรมเสี่ยงขับขี่', cats: [['ไม่เสี่ยงเลย (0)', 'b0'], ['เสี่ยงน้อย (1–9)', 'b0b'], ['ปานกลาง (10–14)', 'b2'], ['มาก (15–20)', 'b3']], of: (d) => (d.ac == null ? null : { 4: 0, 3: 1, 2: 2, 1: 3 }[d.ac]), adv: 'สวมหมวกกันน็อก งดใช้โทรศัพท์ขณะขับ ไม่ขนของเกินพิกัด' },
-    { k: 'pain', name: 'ปวดเมื่อย', cats: [['ปกติ', 'b0'], ['เริ่มผิดปกติ', 'b0b'], ['ผิดปกติเล็กน้อย', 'b1'], ['ผิดปกติปานกลาง', 'b2'], ['ผิดปกติมาก', 'b3'], ['จัดกลุ่มไม่ได้ตามเกณฑ์', 'bx']], of: (d) => (d.pn == null ? 5 : d.pn - 1), adv: 'ยืดเหยียดระหว่างรอบวิ่ง ปรับท่านั่ง ปรึกษาหน่วยบริการถ้ามีอาการชา' },
+    { k: 'pain', name: 'ปวดเมื่อย', cats: [['ปกติ', 'b0'], ['เริ่มผิดปกติ', 'b0b'], ['ผิดปกติเล็กน้อย', 'b1'], ['ผิดปกติปานกลาง', 'b2'], ['ผิดปกติมาก', 'b3'], ['ไม่มีข้อมูลมิตินี้', 'bx']], of: (d) => (d.pn == null ? 5 : d.pn - 1), adv: 'ยืดเหยียดระหว่างรอบวิ่ง ปรับท่านั่ง ปรึกษาหน่วยบริการถ้ามีอาการชา' },
   ];
 
   /* ---------- chart helpers ---------- */
@@ -116,11 +116,11 @@
     const slots = 6, dsets = []; for (let s = 0; s < slots; s++) dsets.push({ label: 's' + s, data: [], backgroundColor: [], _cats: [], borderWidth: 1.5, borderColor: css('--surface'), borderRadius: 2 });
     const labels = [];
     DOMAINS.forEach((dm, di) => {
-      const cnt = dm.cats.map(() => 0); let n = 0; D.forEach((d) => { const v = dm.of(d); if (v == null) return; cnt[v]++; n++; });
-      labels.push(dm.name); for (let s = 0; s < slots; s++) { const has = s < dm.cats.length; dsets[s].data.push(has && n ? (cnt[s] / n) * 100 : 0); dsets[s].backgroundColor.push(has ? BAND[dm.cats[s][1]] : 'transparent'); dsets[s]._cats.push(has ? { l: dm.cats[s][0], n: cnt[s] } : null); }
+      const cnt = dm.cats.map(() => 0); let n = 0; D.forEach((d) => { const v = dm.of(d); if (v == null || dm.cats[v][1] === 'bx') return; cnt[v]++; n++; });
+      labels.push(dm.name + (n < D.length ? ' (n=' + nf(n) + ')' : '')); for (let s = 0; s < slots; s++) { const has = s < dm.cats.length; dsets[s].data.push(has && n ? (cnt[s] / n) * 100 : 0); dsets[s].backgroundColor.push(has ? BAND[dm.cats[s][1]] : 'transparent'); dsets[s]._cats.push(has ? { l: dm.cats[s][0], n: cnt[s] } : null); }
     });
     mk('cDom', { type: 'bar', data: { labels, datasets: dsets }, options: { indexAxis: 'y', plugins: { legend: { display: false }, segLabels: { on: true, min: 6 }, tooltip: { filter: (c) => c.dataset._cats[c.dataIndex], callbacks: { label: (c) => { const k = c.dataset._cats[c.dataIndex]; return k ? k.l + ': ' + nf(k.n) + ' คน (' + p1(c.parsed.x) + '%)' : ''; } } } }, scales: { x: { stacked: true, max: 100, grid: { color: gridC() }, ticks: { callback: (v) => v + '%' } }, y: { stacked: true, grid: { display: false } } } } });
-    $('lgDom').innerHTML = legendHTML([['ดี/ปกติ', BAND.b0], ['ปกติเล็กน้อย', BAND.b0b], ['เฝ้าระวัง', BAND.b1], ['เสี่ยง', BAND.b2], ['เสี่ยงสูง', BAND.b3], ['จัดกลุ่มไม่ได้', BAND.bx]]);
+    $('lgDom').innerHTML = legendHTML([['ดี/ปกติ', BAND.b0], ['ปกติเล็กน้อย', BAND.b0b], ['เฝ้าระวัง', BAND.b1], ['เสี่ยง', BAND.b2], ['เสี่ยงสูง', BAND.b3]]);
     // body map
     const mv = C.PAIN_SITES.map((s, i) => ({ s, v: pc((d) => d.painItems[i] >= 2), i })); const mx = Math.max(...mv.map((m) => m.v), 1);
     $('bodymap').innerHTML = bodySVG(mv, mx);
@@ -249,13 +249,10 @@
     renderComp(); renderDQ();
   }
   function renderComp() {
-    const D = S.D, N = D.length, ok = D.filter((d) => d.tot != null), und = D.filter((d) => d.pn == null);
-    const aMin = D.filter((d) => d.tHi <= 20).length, aMax = D.filter((d) => d.tLo <= 20).length, cMin = D.filter((d) => d.tLo >= 41).length, cMax = D.filter((d) => d.tHi >= 41).length, bMin = D.filter((d) => d.tLo >= 21 && d.tHi <= 40).length, bMax = N - aMin - cMin;
-    const rw = (g, l, lo, hi) => '<tr><td><b>' + g + '</b> ' + l + '</td><td>' + nf(lo) + (hi !== lo ? ' – ' + nf(hi) : '') + '</td><td>' + p1(lo / N * 100) + (hi !== lo ? ' – ' + p1(hi / N * 100) : '') + '%</td></tr>';
-    const combos = {}; und.forEach((d) => { const sv = d.nany === 0 ? 'ไม่ปวด' : d.nmod === 0 ? 'ปวดเล็กน้อยเท่านั้น' : d.nmod <= 3 ? 'ปวดปานกลางขึ้นไป 1–3 จุด' : 'ปวดปานกลางขึ้นไป ≥4 จุด'; const k = sv + ' + อาการร่วม ' + d.nco + ' ข้อ'; combos[k] = (combos[k] || 0) + 1; });
-    const top = Object.entries(combos).sort((a, b) => b[1] - a[1]).slice(0, 6);
-    $('comp').innerHTML = '<div class="grid" style="margin:0"><div class="c6"><table><thead><tr><th>กลุ่ม</th><th>จำนวนคน (ช่วง)</th><th>ร้อยละ</th></tr></thead><tbody>' + rw('A', 'สุขภาพปกติ 16–20', aMin, aMax) + rw('B', 'เสี่ยงน้อยถึงปานกลาง 21–40', bMin, bMax) + rw('C', 'เสี่ยงมาก 41–48', cMin, cMax) + '</tbody></table><p class="note">คำนวณได้ครบ ' + nf(ok.length) + ' คน (' + p1(ok.length / N * 100) + '%) คะแนนเฉลี่ย ' + p1(C.mean(ok.map((d) => d.tot))) + ' (SD ' + p1(C.sd(ok.map((d) => d.tot))) + ') · คำตอบปวดเมื่อยที่เกณฑ์จัดกลุ่มไม่ได้ ' + nf(und.length) + ' คน (' + p1(und.length / N * 100) + '%) จึงรายงานเป็นช่วงต่ำสุด–สูงสุด</p></div>' +
-      '<div class="c6"><h3>รูปแบบคำตอบที่เกณฑ์ปวดเมื่อยยังไม่ครอบคลุม</h3><table><thead><tr><th>รูปแบบ</th><th>คน</th></tr></thead><tbody>' + top.map((t) => '<tr><td>' + t[0] + '</td><td>' + nf(t[1]) + '</td></tr>').join('') + '</tbody></table><p class="note">ใช้ประกอบการตัดสินใจปรับเกณฑ์ เช่น เติมเงื่อนไขให้ครบทุกชุดคำตอบ</p></div></div>';
+    const D = S.D, N = D.length, ok = D.filter((d) => d.tot != null), n = ok.length, cnt = { A: 0, B: 0, C: 0 }; ok.forEach((d) => cnt[C.grade(d.tot)]++);
+    const rw = (g, l) => '<tr><td><b>' + g + '</b> ' + l + '</td><td>' + nf(cnt[g]) + '</td><td>' + (n ? p1(cnt[g] / n * 100) : '–') + '%</td></tr>';
+    $('comp').innerHTML = '<table><thead><tr><th>กลุ่ม</th><th>จำนวนคน</th><th>ร้อยละ</th></tr></thead><tbody>' + rw('A', 'สุขภาพปกติ 16–20') + rw('B', 'เสี่ยงน้อยถึงปานกลาง 21–40') + rw('C', 'เสี่ยงมาก 41–48') + '</tbody></table>' +
+      '<p class="note">คำนวณจากผู้ตอบที่มีข้อมูลครบทุกมิติ ' + nf(n) + ' คน จากผู้ตอบทั้งหมด ' + nf(N) + ' คน (' + (N ? p1(n / N * 100) : '–') + '%) · คะแนนเฉลี่ย ' + (n ? p1(C.mean(ok.map((d) => d.tot))) + ' (SD ' + p1(C.sd(ok.map((d) => d.tot))) + ')' : '–') + '</p>';
   }
   function renderDQ() {
     const D = S.all, N = D.length;
@@ -264,7 +261,6 @@
       ['อายุนอกช่วง 18–70 ปี', D.filter((d) => d.age != null && (d.age < 18 || d.age > 70)).length],
       ['อายุการเป็นไรเดอร์ ≥ 10 ปี', D.filter((d) => d.yrs != null && d.yrs >= 10).length],
       ['ไม่ตอบข้อพฤติกรรมเสี่ยงขับขี่ครบ', D.filter((d) => d.as == null).length],
-      ['เกณฑ์ปวดเมื่อยจัดกลุ่มไม่ได้', D.filter((d) => d.pn == null).length],
       ['เพศอื่น ๆ (น้อยเกินเปรียบเทียบ)', D.filter((d) => d.sex === 2).length],
     ];
     const up = S.lastIssues && Object.keys(S.lastIssues).length ? '<p class="err" style="margin-top:8px">ไฟล์ล่าสุดมีคำตอบที่ระบบไม่รู้จัก ' + Object.keys(S.lastIssues).length + ' แบบ ดูรายละเอียดในหน้าอัปเดตข้อมูล</p>' : '';
@@ -274,7 +270,7 @@
 
   /* ---------- ME ---------- */
   function renderMe() {
-    const sel = $('selMe'); if (!sel.options.length) { const ids = S.all.map((d) => d.rid).filter((_, i) => i % 275 === 40); sel.innerHTML = ids.map((r) => '<option value="' + r + '">R' + String(r).padStart(4, '0') + '</option>').join(''); sel.value = ids[0]; S.me = ids[0]; }
+    const sel = $('selMe'); if (!sel.options.length) { const ids = S.all.filter((d) => d.tot != null).map((d) => d.rid).filter((_, i) => i % 160 === 20); sel.innerHTML = ids.map((r) => '<option value="' + r + '">R' + String(r).padStart(4, '0') + '</option>').join(''); sel.value = ids[0]; S.me = ids[0]; }
     const p = S.all.find((d) => d.rid === +sel.value) || S.all[0];
     const keys = ['bmi', 'sd', 'tmhi', 'sleep', 'acc', 'pain'], names = DOMAINS.map((x) => x.name);
     const mid = (d, k) => (d.pts[k][0] === d.pts[k][1] ? d.pts[k][0] : 2);
