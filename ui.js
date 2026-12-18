@@ -342,6 +342,6 @@
     const v0 = location.hash.slice(1); if (['exec', 'academic', 'me'].includes(v0)) { S.view = v0; document.querySelectorAll('.view').forEach((x) => x.classList.toggle('on', x.id === 'v-' + v0)); document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === v0))); }
     fetch('data.json').then((r) => r.json()).then((j) => { S.data = j; applyFilters(); }).catch(() => { $('stat').textContent = 'โหลด data.json ไม่ได้ ใช้ปุ่ม "อัปเดตข้อมูล" เพื่อเลือกไฟล์ Excel'; });
   }
-  window.ROT = { S, C, PR, mk, nf, p1, pc, css, BAND, CAT, PCOL, toast, ingest, openDlg, closeDlg, applyFilters, thDate, P, legendHTML, hbar };
+  window.ROT = { S, C, PR, DOMAINS, mk, nf, p1, pc, css, BAND, CAT, PCOL, toast, ingest, openDlg, closeDlg, applyFilters, thDate, P, legendHTML, hbar };
   init();
 })();
