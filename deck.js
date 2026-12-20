@@ -103,8 +103,8 @@
     const r = 70, c = 2 * Math.PI * r; let off = 0, arcs = '';
     ['A', 'B', 'C'].forEach((g) => { const len = sd.n ? c * sd.cnt[g] / sd.n : 0; arcs += '<circle cx="100" cy="100" r="' + r + '" fill="none" stroke="' + GC[g] + '" stroke-width="30" stroke-dasharray="' + len.toFixed(1) + ' ' + (c - len).toFixed(1) + '" stroke-dashoffset="' + (-off).toFixed(1) + '" transform="rotate(-90 100 100)"/>'; off += len; });
     const donut = '<div style="position:relative;width:300px;height:300px"><svg viewBox="0 0 200 200" width="300" height="300"><circle cx="100" cy="100" r="' + r + '" fill="none" stroke="#EEEBE4" stroke-width="30"/>' + arcs + '</svg>' +
-      '<div style="position:absolute;left:0;right:0;top:106px;text-align:center"><div style="font-size:52px;font-weight:700;line-height:1">' + nf(sd.n) + '</div><div style="font-size:17px;color:' + MUT + '">คน ที่นำมาคำนวณ</div></div></div>';
-    const leg = ['A', 'B', 'C'].map((g) => '<div class="dk-leg"><i style="background:' + GC[g] + '"></i><b>' + g + '</b> ' + GN[g] + '<span>' + nf(sd.cnt[g]) + ' คน · ' + (sd.n ? p1(sd.cnt[g] / sd.n * 100) : '–') + '%</span></div>').join('');
+      '<div style="position:absolute;left:0;right:0;top:106px;text-align:center"><div style="font-size:52px;font-weight:700;line-height:1">' + (sd.n ? Math.round(sd.cnt[sd.top] / sd.n * 100) + '%' : '–') + '</div><div style="font-size:19px;color:' + MUT + '">อยู่ในกลุ่ม ' + sd.top + '</div></div></div>';
+    const leg = ['A', 'B', 'C'].map((g) => '<div class="dk-leg"><i style="background:' + GC[g] + '"></i><b>' + g + '</b> ' + GN[g] + '<span>' + (sd.n ? p1(sd.cnt[g] / sd.n * 100) : '–') + '%</span></div>').join('');
     const hr = sd.hr;
     const sent = sd.n ? 'ส่วนใหญ่อยู่กลุ่ม ' + sd.top + ' (' + GN[sd.top] + ') ร้อยละ ' + p1(sd.cnt[sd.top] / sd.n * 100) + ' · กลุ่ม C (เสี่ยงมาก) ร้อยละ ' + p1(sd.cnt.C / sd.n * 100) + ' · มิติที่เสี่ยงมากสูงสุดคือ ' + hr[0][0] : '';
     return frame('ภาพรวมคะแนน', 'สรุปผลสุขภาพโดยรวม', 'คะแนนรวม 6 มิติ (16–48) แบ่งเป็นกลุ่ม A / B / C',
@@ -112,7 +112,7 @@
       '<div style="flex:1"><div style="font-size:22px;font-weight:700;margin-bottom:14px">สัดส่วนที่เสี่ยงมากในแต่ละมิติ</div>' +
       hr.map((x) => '<div class="dk-bar"><div class="dk-bl" style="flex-basis:210px">' + esc(x[0]) + '</div><div class="dk-bt"><i style="width:' + Math.min(100, x[1]).toFixed(1) + '%;background:' + OR + '"></i></div><div class="dk-bv" style="flex-basis:84px">' + p1(x[1]) + '%</div></div>').join('') + '</div></div>' +
       '<div style="position:absolute;left:0;right:0;bottom:0;font-size:19px;line-height:1.45"><div style="background:#FFF4E8;border-radius:12px;padding:10px 18px;font-weight:600">' + esc(sent) + '</div>' +
-      '<div style="font-size:15px;color:' + MUT + ';margin-top:6px">คะแนนรวมคำนวณจากผู้ตอบที่มีข้อมูลครบทุกมิติ ' + nf(sd.n) + ' คน จากผู้ตอบทั้งหมด ' + nf(sd.N) + ' คน (' + p1(sd.n / sd.N * 100) + '%) · แท่งด้านขวาคิดร้อยละจากผู้ที่มีข้อมูลในแต่ละมิติ</div></div>');
+      '<div style="font-size:15px;color:' + MUT + ';margin-top:6px">ร้อยละคิดจากผู้ตอบที่มีข้อมูลครบทุกมิติ · แท่งด้านขวาคิดร้อยละจากผู้ที่มีข้อมูลในแต่ละมิติ</div></div>');
   }
   function problems() {
     const d = chartData('cRank'); if (!d) return '';
@@ -177,7 +177,7 @@
       'ข้อมูลมาจากแบบประเมินด้วยตนเองของผู้เข้าร่วมกิจกรรม Rider On Tour ช่วง ' + dataRange() + ' จึงสะท้อนกลุ่มที่มาร่วมกิจกรรม ไม่ใช่ไรเดอร์ทั้งประเทศ',
       'ขอบเขตที่แสดงในรายงานนี้: ' + f.text + ' (ผู้ตอบ ' + nf(N) + ' คน)',
       'ร้อยละคิดจากผู้ที่มีข้อมูลในแต่ละหัวข้อ จำนวนผู้ตอบแต่ละหัวข้อจึงอาจต่างกันเล็กน้อย',
-      'คะแนนรวม 6 มิติอยู่ในช่วง 16–48 แบ่งกลุ่ม A (16–20) B (21–40) C (41–48)' + (sd ? ' คำนวณจากผู้ที่มีข้อมูลครบทุกมิติ ' + nf(sd.n) + ' คน' : ''),
+      'คะแนนรวม 6 มิติอยู่ในช่วง 16–48 แบ่งกลุ่ม A (16–20) B (21–40) C (41–48)' + (sd ? ' คำนวณจากผู้ที่มีข้อมูลครบทุกมิติ' : ''),
       'ระดับปวดเมื่อยนับตั้งแต่ระดับปานกลางขึ้นไป โดยรวมทั้งซ้ายและขวา · สุขภาพจิตใช้ TMHI-15 ตามเกณฑ์ของกรมสุขภาพจิต',
     ];
     return frame('หมายเหตุ', 'ข้อควรทราบในการอ่านผล', '', '<ul class="dk-note" style="margin:0;padding-left:28px">' + li.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul>');
