@@ -99,14 +99,15 @@
     const D = S.D, N = D.length, ok = D.filter((d) => d.tot != null); if (!N) return;
     if (!$('xSum')) $('msgs').insertAdjacentHTML('afterend', '<div class="grid"><article class="card c12" id="xSum"><header><h2>สรุปผลสุขภาพโดยรวม</h2><p>คะแนนรวม 6 มิติ (16–48) แบ่งเป็นกลุ่ม A / B / C</p></header><div id="xSumBody"></div></article></div>');
     const cnt = { A: 0, B: 0, C: 0 }; ok.forEach((d) => cnt[C.grade(d.tot)]++);
-    const n = ok.length, mean = n ? C.mean(ok.map((d) => d.tot)) : null, r = 70, c = 2 * Math.PI * r; let off = 0;
+    const n = ok.length, r = 70, c = 2 * Math.PI * r; let off = 0;
     const arcs = n ? ['A', 'B', 'C'].map((g) => { const len = c * cnt[g] / n, s = '<circle cx="100" cy="100" r="' + r + '" fill="none" stroke="' + GC[g] + '" stroke-width="28" stroke-dasharray="' + len.toFixed(1) + ' ' + (c - len).toFixed(1) + '" stroke-dashoffset="' + (-off).toFixed(1) + '" transform="rotate(-90 100 100)"/>'; off += len; return s; }).join('') : '';
-    const donut = '<svg viewBox="0 0 200 200" class="sc-ring" role="img" aria-label="สัดส่วนกลุ่ม A B C"><circle cx="100" cy="100" r="' + r + '" fill="none" stroke="var(--surface2)" stroke-width="28"/>' + arcs +
-      '<text x="100" y="98" text-anchor="middle" font-size="40" font-weight="700" fill="var(--ink)">' + (mean == null ? '–' : p1(mean)) + '</text><text x="100" y="122" text-anchor="middle" font-size="13" fill="var(--muted)">คะแนนเฉลี่ย (16–48)</text></svg>';
+    const donut = '<svg viewBox="0 0 200 200" class="sc-ring" role="img" aria-label="สัดส่วนกลุ่ม A B C จากผู้ตอบ ' + nf(n) + ' คน"><circle cx="100" cy="100" r="' + r + '" fill="none" stroke="var(--surface2)" stroke-width="28"/>' + arcs +
+      '<text x="100" y="102" text-anchor="middle" font-size="32" font-weight="700" fill="var(--ink)">' + nf(n) + '</text><text x="100" y="126" text-anchor="middle" font-size="14" fill="var(--muted)">คน ที่นำมาคำนวณ</svg>';
     const leg = ['A', 'B', 'C'].map((g) => '<div class="sc-leg">' + dot(GC[g]) + '<b>' + g + '</b> ' + GN[g] + '<span>' + nf(cnt[g]) + ' คน · ' + (n ? p1(cnt[g] / n * 100) : '–') + '%</span></div>').join('');
     const hr = KEYS.map((k) => { const v = D.filter((d) => d.pts[k][0] === d.pts[k][1]); return [SHORT[k], v.length ? v.filter((d) => d.pts[k][0] === 3).length / v.length * 100 : 0]; }).sort((a, b) => b[1] - a[1]);
     const bars = hr.map((x) => '<div class="sc-bar"><span>' + x[0] + '</span><div class="sc-track"><i style="width:' + Math.min(100, x[1]).toFixed(1) + '%"></i></div><b>' + p1(x[1]) + '%</b></div>').join('');
     const top = ['A', 'B', 'C'].sort((a, b) => cnt[b] - cnt[a])[0];
+    R.sumData = { n, N, cnt, hr, top };
     $('xSumBody').innerHTML = '<div class="sc-ex"><div class="sc-exl">' + donut + '<div>' + leg + '</div></div><div class="sc-exr"><h3>สัดส่วนที่เสี่ยงมากในแต่ละมิติ</h3>' + bars +
       '<p class="sc-sent">' + (n ? 'ส่วนใหญ่อยู่กลุ่ม <b>' + top + '</b> (' + GN[top] + ') ร้อยละ <b>' + p1(cnt[top] / n * 100) + '</b> · กลุ่ม C (เสี่ยงมาก) ร้อยละ <b>' + p1(cnt.C / n * 100) + '</b> · มิติที่เสี่ยงมากสูงสุดคือ <b>' + hr[0][0] + '</b>' : 'ยังไม่มีผู้ตอบที่คำนวณคะแนนรวมครบ') + '</p></div></div>' +
       '<p class="note">คะแนนรวมคำนวณจากผู้ตอบที่มีข้อมูลครบทุกมิติ ' + nf(n) + ' คน จากผู้ตอบทั้งหมด ' + nf(N) + ' คน (' + p1(n / N * 100) + '%) · แท่งด้านขวาคิดร้อยละจากผู้ที่มีข้อมูลในแต่ละมิติ</p>';

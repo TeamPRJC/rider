@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const C = Core, $ = (id) => document.getElementById(id);
-  const S = { data: null, all: [], D: [], Dnp: [], f: { plat: -1, reg: '', job: '', tm: 'dmh', from: '', to: '' }, view: 'exec', charts: {}, grp: 'plat', me: null, pending: null };
+  const S = { data: null, all: [], D: [], Dnp: [], f: { plat: -1, reg: '', prov: '', job: '', tm: 'dmh', from: '', to: '' }, view: 'exec', charts: {}, grp: 'plat', me: null, pending: null };
   const nf = (n) => Number(n).toLocaleString('en-US');
   const p1 = (x) => (x == null || isNaN(x) ? '–' : x.toFixed(1));
   const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -65,11 +65,21 @@
   const legendHTML = (arr) => arr.map(([l, c]) => '<span><i style="background:' + c + '"></i>' + l + '</span>').join('');
 
   /* ---------- filters ---------- */
+  function syncProv() {
+    const sel = $('selProv'); if (!sel) return;
+    const f = S.f;
+    if (!f.reg) { f.prov = ''; sel.innerHTML = '<option value="">เลือกภาคก่อน</option>'; sel.disabled = true; return; }
+    const names = [...new Set(S.all.filter((d) => d.reg === f.reg && d.provName).map((d) => d.provName))].sort((a, b) => a.localeCompare(b, 'th'));
+    if (f.prov && !names.includes(f.prov)) f.prov = '';
+    sel.innerHTML = '<option value="">ทุกจังหวัดใน' + 'ภาค' + f.reg + '</option>' + names.map((n) => '<option' + (n === f.prov ? ' selected' : '') + '>' + n + '</option>').join('');
+    sel.value = f.prov; sel.disabled = false;
+  }
   function applyFilters() {
     { const ks = S.data.dates; if (ks && ks.length) { $('dFrom').min = $('dTo').min = ks[0]; $('dFrom').max = $('dTo').max = ks[ks.length - 1]; } }
     S.all = S.data.rows.map((r) => C.derive(r, S.data, { tmhi: S.f.tm }));
+    syncProv();
     const f = S.f;
-    S.Dnp = S.all.filter((d) => (!f.reg || d.reg === f.reg) && (f.job === '' || d.job === +f.job) && (!f.from || d.dateKey >= f.from) && (!f.to || d.dateKey <= f.to));
+    S.Dnp = S.all.filter((d) => (!f.reg || d.reg === f.reg) && (!f.prov || d.provName === f.prov) && (f.job === '' || d.job === +f.job) && (!f.from || d.dateKey >= f.from) && (!f.to || d.dateKey <= f.to));
     S.D = S.Dnp.filter((d) => f.plat < 0 || d.plat === f.plat);
     $('stat').textContent = 'แสดง ' + nf(S.D.length) + ' จาก ' + nf(S.all.length) + ' คน';
     render();
@@ -124,7 +134,9 @@
     // body map
     const mv = C.PAIN_SITES.map((s, i) => ({ s, v: pc((d) => d.painItems[i] >= 2), i })); const mx = Math.max(...mv.map((m) => m.v), 1);
     $('bodymap').innerHTML = bodySVG(mv, mx);
-    $('bodyList').innerHTML = mv.slice().sort((a, b) => b.v - a.v).map((m) => '<div class="rate"><span>' + m.s + '</span><div class="bar"><i style="width:' + (m.v / mx * 100) + '%"></i></div><span>' + Math.round(m.v) + '%</span></div>').join('') + '<p class="note">อาการร่วม: ' + C.CO_SYMP.map((c, i) => c + ' ' + Math.round(pc((d) => d.r[C.R.co + i] === 1)) + '%').join(' · ') + '</p>';
+    const FRONT_I = [0, 4, 6, 8, 9], BACK_I = [1, 2, 3, 5, 7];
+    const rows = (ix) => mv.filter((m) => ix.includes(m.i)).sort((a, b) => b.v - a.v).map((m) => '<div class="rate"><span>' + m.s + '</span><div class="bar"><i style="width:' + (m.v / mx * 100) + '%"></i></div><span>' + Math.round(m.v) + '%</span></div>').join('');
+    $('bodyList').innerHTML = '<div class="bm-lists"><div><h3 class="bm-h">ด้านหน้า</h3>' + rows(FRONT_I) + '</div><div><h3 class="bm-h">ด้านหลัง</h3>' + rows(BACK_I) + '</div></div><p class="note">อาการร่วม: ' + C.CO_SYMP.map((c, i) => c + ' ' + Math.round(pc((d) => d.r[C.R.co + i] === 1)) + '%').join(' · ') + '</p>';
     // rights x checkup
     const groups = ['บัตรทอง', 'ม.39', 'ม.33', 'ม.40', 'เอกชน/อื่น ๆ'].map((g) => [g, D.filter((d) => d.rg === g)]).filter((g) => g[1].length >= 30);
     const ck = [['ไม่เคยตรวจเลย', 0, BAND.b3], ['นาน ๆ ครั้ง', 1, BAND.b1], ['ตรวจทุกปี', 2, BAND.b0]];
@@ -146,12 +158,24 @@
     mk('cProv', hbar(top.map((t) => t[0]), top.map((t) => t[1]), CAT[0], { max: Math.ceil(top[0][1] / 50) * 50 + 30, fmt: (v) => nf(Math.round(v)) + ' คน' }));
   }
   function bodySVG(mv, mx) {
-    const val = (i) => mv[i].v, col = (v) => { const t = Math.min(1, v / mx); return 'color-mix(in srgb, #EE7B30 ' + Math.round(18 + t * 82) + '%, var(--surface))'; };
-    const spot = (i, x, y, r) => '<g><circle cx="' + x + '" cy="' + y + '" r="' + (r || 15) + '" fill="' + col(val(i)) + '" stroke="var(--line)"/><text x="' + x + '" y="' + (y + 4) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#10202F">' + Math.round(val(i)) + '</text><title>' + mv[i].s + ' ' + p1(val(i)) + '%</title></g>';
-    return '<svg viewBox="0 0 220 430" role="img" aria-label="แผนภาพร่างกายแสดงร้อยละปวดแต่ละตำแหน่ง">' +
-      '<g class="bm-fig2" stroke-width="22"><path d="M64 98 L40 170 L32 250"/><path d="M156 98 L180 170 L188 250"/><path d="M90 262 L84 340 L82 402" stroke-width="30"/><path d="M130 262 L136 340 L138 402" stroke-width="30"/></g>' +
-      '<circle class="bm-fig" cx="110" cy="40" r="27"/><rect class="bm-fig" x="99" y="64" width="22" height="20" rx="6"/><path class="bm-fig" d="M62 92 Q110 76 158 92 L150 250 Q110 262 70 250 Z"/>' +
-      spot(0, 110, 40) + spot(1, 110, 76, 13) + spot(2, 66, 100) + spot(2, 154, 100) + spot(3, 110, 130) + spot(4, 38, 172) + spot(4, 182, 172) + spot(5, 110, 206) + spot(6, 32, 252) + spot(6, 188, 252) + spot(7, 90, 276) + spot(7, 130, 276) + spot(8, 84, 340) + spot(8, 136, 340) + spot(9, 82, 404) + spot(9, 138, 404) + '</svg>';
+    const val = (i) => mv[i].v, col = (v) => { const t = Math.min(1, v / mx); return 'color-mix(in srgb, #EE7B30 ' + Math.round(25 + t * 75) + '%, #FFF1E3)'; };
+    const SN = ['ศีรษะ', 'คอ', 'ไหล่', 'หลังบน', 'ศอก', 'หลังล่าง', 'ข้อมือ', 'สะโพก', 'เข่า', 'เท้า'];
+    const pill = (i, y) => '<g><rect x="72" y="' + (y - 10) + '" width="96" height="20" rx="10" fill="' + col(val(i)) + '" stroke="#fff" stroke-width="2"/><text x="120" y="' + (y + 4.2) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="#10202F">' + SN[i] + ' ' + Math.round(val(i)) + '%</text><title>' + mv[i].s + ' ' + p1(val(i)) + '%</title></g>';
+    const brk = (x1, x2, y) => '<path d="M' + x1 + ' ' + (y - 7) + ' V' + (y + 7) + ' M' + x2 + ' ' + (y - 7) + ' V' + (y + 7) + ' M' + x1 + ' ' + y + ' H' + x2 + '" stroke="#10202F" stroke-width="1.6" fill="none"/>';
+    const JK = '#EE7B30', JKD = '#C2570F', PANT = '#34495E', SKIN = '#E8C3A0', HEL = '#1F4F5A';
+    const front = '<g fill="none" stroke="' + PANT + '" stroke-width="30" stroke-linecap="round"><path d="M100 262 L96 350 L92 420"/><path d="M140 262 L144 350 L148 420"/></g><ellipse cx="88" cy="438" rx="17" ry="9" fill="#10202F"/><ellipse cx="152" cy="438" rx="17" ry="9" fill="#10202F"/>' +
+      '<g fill="none" stroke="' + JKD + '" stroke-width="22" stroke-linecap="round"><path d="M66 114 L54 182 L48 240"/><path d="M174 114 L186 182 L192 240"/></g><circle cx="46" cy="254" r="12" fill="' + HEL + '"/><circle cx="194" cy="254" r="12" fill="' + HEL + '"/>' +
+      '<path d="M76 104 Q120 92 164 104 L172 124 L162 262 L78 262 L68 124 Z" fill="' + JK + '"/><rect x="80" y="236" width="80" height="7" fill="#FFE2C7"/><path d="M92 104 L96 240 M148 104 L144 240" stroke="' + JKD + '" stroke-width="5" fill="none"/>' +
+      '<rect x="109" y="76" width="22" height="22" rx="8" fill="' + SKIN + '"/><circle cx="120" cy="52" r="26" fill="' + SKIN + '"/><path d="M90 56 A30 30 0 0 1 150 56 L150 62 L90 62 Z" fill="' + HEL + '"/><rect x="94" y="52" width="52" height="12" rx="6" fill="#10202F"/><rect x="108" y="38" width="24" height="4" rx="2" fill="#7FB3BD"/>';
+    const back = '<g fill="none" stroke="' + PANT + '" stroke-width="30" stroke-linecap="round"><path d="M100 262 L96 350 L92 420"/><path d="M140 262 L144 350 L148 420"/></g><rect x="88" y="284" width="20" height="16" rx="3" fill="none" stroke="#2A3B4C" stroke-width="2"/><rect x="132" y="284" width="20" height="16" rx="3" fill="none" stroke="#2A3B4C" stroke-width="2"/>' +
+      '<ellipse cx="90" cy="438" rx="16" ry="8" fill="#10202F"/><ellipse cx="150" cy="438" rx="16" ry="8" fill="#10202F"/><rect x="82" y="420" width="16" height="12" rx="4" fill="#10202F"/><rect x="142" y="420" width="16" height="12" rx="4" fill="#10202F"/>' +
+      '<g fill="none" stroke="' + JKD + '" stroke-width="22" stroke-linecap="round"><path d="M66 114 L54 182 L48 240"/><path d="M174 114 L186 182 L192 240"/></g><circle cx="46" cy="254" r="12" fill="' + HEL + '"/><circle cx="194" cy="254" r="12" fill="' + HEL + '"/>' +
+      '<path d="M76 104 Q120 94 164 104 L172 124 L162 262 L78 262 L68 124 Z" fill="' + JK + '"/><path d="M120 98 V262" stroke="' + JKD + '" stroke-width="3"/><rect x="80" y="236" width="80" height="7" fill="#FFE2C7"/>' +
+      '<rect x="109" y="76" width="22" height="22" rx="8" fill="' + SKIN + '"/><circle cx="120" cy="50" r="27" fill="' + HEL + '"/><path d="M120 24 V76" stroke="#7FB3BD" stroke-width="4"/><rect x="100" y="66" width="40" height="8" rx="4" fill="#10202F"/>';
+    const wrap = (inner, lab) => '<svg viewBox="0 0 240 460" role="img" aria-label="' + lab + '">' + inner + '</svg>';
+    const F = wrap(front + brk(54, 186, 180) + brk(46, 194, 252) + brk(96, 144, 346) + brk(92, 148, 426) + pill(0, 40) + pill(4, 180) + pill(6, 252) + pill(8, 346) + pill(9, 426), 'ไรเดอร์ด้านหน้า แสดงร้อยละปวดแต่ละตำแหน่ง');
+    const B = wrap(back + brk(66, 174, 112) + brk(100, 140, 292) + pill(1, 88) + pill(2, 112) + pill(3, 146) + pill(5, 212) + pill(7, 292), 'ไรเดอร์ด้านหลัง แสดงร้อยละปวดแต่ละตำแหน่ง');
+    return '<div class="bm2"><div class="bmp bmf"><b class="bmt">ด้านหน้า</b>' + F + '</div><div class="bmp bmb"><b class="bmt">ด้านหลัง</b>' + B + '</div></div>';
   }
   function renderHeat() {
     const rows = [['BMI ≥ 25', PR.ob25], ['ดื่มแอลกอฮอล์', PR.drink], ['สูบบุหรี่', PR.smoke], ['สุขภาพจิตต่ำกว่าคนทั่วไป', PR.tlow], ['นอนผิดปกติ (ISI ≥ 8)', PR.sl8], ['ปวดปานกลางขึ้นไป ≥ 1 จุด', PR.pm1], ['ปวดปานกลางขึ้นไป ≥ 4 จุด', PR.pm4], ['ใช้โทรศัพท์ขณะขับ', PR.phone], ['ขับรถเร็ว', PR.fast], ['ไม่เคยตรวจสุขภาพเลย', PR.never], ['รายได้ลดจากน้ำมันแพง', PR.income], ['ต้องเปลี่ยนงานเพราะน้ำมัน', PR.quit]];
@@ -318,8 +342,9 @@
   function init() {
     $('selReg').innerHTML += C.REGIONS.map((r) => '<option>' + r + '</option>').join('');
     document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => setView(b.dataset.view, true)));
-    document.querySelectorAll('#chipsPlat .chip').forEach((b) => (b.onclick = () => { S.f.plat = +b.dataset.plat; document.querySelectorAll('#chipsPlat .chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); applyFilters(); }));
-    $('selReg').onchange = (e) => { S.f.reg = e.target.value; applyFilters(); };
+    $('selPlat').onchange = (e) => { S.f.plat = +e.target.value; applyFilters(); };
+    $('selReg').onchange = (e) => { S.f.reg = e.target.value; S.f.prov = ''; applyFilters(); };
+    $('selProv').onchange = (e) => { S.f.prov = e.target.value; applyFilters(); };
     $('selJob').onchange = (e) => { S.f.job = e.target.value; applyFilters(); };
     $('selGrp').onchange = (e) => { S.grp = e.target.value; render(); };
     $('selMe').onchange = render;
@@ -336,7 +361,22 @@
     document.querySelectorAll('.ov').forEach((o) => o.addEventListener('click', (e) => { if (e.target === o) o.classList.remove('on'); }));
     window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (['exec', 'academic', 'me'].includes(v) && v !== S.view) setView(v, false); });
     const v0 = location.hash.slice(1); if (['exec', 'academic', 'me'].includes(v0)) { S.view = v0; document.querySelectorAll('.view').forEach((x) => x.classList.toggle('on', x.id === 'v-' + v0)); document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === v0))); }
-    fetch('data.json').then((r) => r.json()).then((j) => { S.data = j; applyFilters(); }).catch(() => { $('stat').textContent = 'โหลด data.json ไม่ได้ ใช้ปุ่ม "อัปเดตข้อมูล" เพื่อเลือกไฟล์ Excel'; });
+    const tk = (new URLSearchParams(location.search).get('k') || '').replace(/[^A-Za-z0-9_-]/g, '');
+    const noAccess = () => { document.body.innerHTML = '<div style="min-height:100vh;display:grid;place-items:center;font-family:inherit;text-align:center;padding:24px"><div><h1 style="margin:0 0 8px">ต้องใช้ลิงก์ที่ได้รับจากทีมงาน</h1><p style="color:#6b7280;margin:0">หน้านี้เปิดดูได้เฉพาะผู้ที่ได้รับลิงก์โดยตรง กรุณาติดต่อผู้ส่งลิงก์ให้</p></div></div>'; };
+    const apply = (j) => {
+      S.data = j;
+      const sc = typeof j.scope === 'number' ? j.scope : -1;
+      if (sc >= 0) {
+        S.f.plat = sc; S.locked = true;
+        const sel = $('selPlat'); sel.value = String(sc); sel.disabled = true;
+        [...sel.options].forEach((o) => { if (+o.value !== sc) o.remove(); });
+        const up = $('btnUp'); if (up) up.style.display = 'none';
+        document.querySelectorAll('.only-all').forEach((x) => x.remove());
+      }
+      applyFilters();
+    };
+    if (tk) fetch('d/' + tk + '.json').then((r) => { if (!r.ok) throw 0; return r.json(); }).then(apply).catch(noAccess);
+    else fetch('data.json').then((r) => { if (!r.ok) throw 0; return r.json(); }).then(apply).catch(noAccess);
   }
   window.ROT = { S, C, PR, DOMAINS, mk, nf, p1, pc, css, BAND, CAT, PCOL, toast, ingest, openDlg, closeDlg, applyFilters, thDate, P, legendHTML, hbar };
   init();

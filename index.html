@@ -33,14 +33,12 @@
 
 <section class="rail" aria-label="ตัวกรอง">
   <div class="wrap">
-    <div class="chips" id="chipsPlat" role="group" aria-label="แพลตฟอร์ม">
-      <button class="chip" data-plat="-1" aria-pressed="true">ทุกแพลตฟอร์ม</button>
-      <button class="chip" data-plat="0" aria-pressed="false">Grab</button>
-      <button class="chip" data-plat="1" aria-pressed="false">Line Man</button>
-      <button class="chip" data-plat="2" aria-pressed="false">Shopee Food</button>
-    </div>
+    <label class="fld" for="selPlat">แพลตฟอร์ม
+      <select id="selPlat"><option value="-1">ทุกแพลตฟอร์ม</option><option value="0">Grab</option><option value="1">Line Man</option><option value="2">Shopee Food</option></select></label>
     <label class="fld" for="selReg">ภาค
       <select id="selReg"><option value="">ทุกภาค</option></select></label>
+    <label class="fld" for="selProv">จังหวัด
+      <select id="selProv" disabled><option value="">เลือกภาคก่อน</option></select></label>
     <label class="fld" for="dFrom">ตั้งแต่วันที่
       <input type="date" id="dFrom"></label>
     <label class="fld" for="dTo">ถึงวันที่
@@ -68,8 +66,8 @@
     <article class="card c5"><header><h2>โปรไฟล์ 6 มิติสุขภาพ</h2><p>สัดส่วนไรเดอร์ในแต่ละระดับ สีเข้มคือเสี่ยงมากขึ้น</p></header><div class="cv" style="height:340px"><canvas id="cDom" aria-label="กราฟแท่งซ้อนหกมิติ" role="img"></canvas></div><div class="legend" id="lgDom"></div></article>
   </div>
   <div class="grid">
-    <article class="card c5"><header><h2>จุดปวดเมื่อยตามร่างกาย</h2><p>ร้อยละที่ปวดระดับปานกลางขึ้นไป</p></header><div class="body"><div id="bodymap"></div><div id="bodyList"></div></div><p class="note">ตำแหน่งในภาพเป็นการประมาณเพื่อให้เห็นภาพรวม</p></article>
-    <article class="card c7"><header><h2>สิทธิสุขภาพกับการตรวจสุขภาพ</h2><p>ความถี่ในการตรวจสุขภาพ แยกตามสิทธิที่ใช้</p></header><div class="cv" style="height:300px"><canvas id="cRights" aria-label="กราฟแท่งซ้อนการตรวจสุขภาพตามสิทธิ" role="img"></canvas></div><div class="legend" id="lgRights"></div></article>
+    <article class="card c7 pain"><header><h2>จุดปวดเมื่อยตามร่างกาย</h2><p>ร้อยละที่ปวดระดับปานกลางขึ้นไป</p></header><div class="body"><div id="bodymap"></div><div id="bodyList"></div></div><p class="note">ตัวเลขนับรวมทั้งซ้ายและขวา เพราะแบบสอบถามไม่ได้แยกข้าง · แต่ละตำแหน่งแสดงในมุมที่เห็นชัดที่สุด (หน้า/หลัง) · ตำแหน่งในภาพเป็นการประมาณ</p></article>
+    <article class="card c5"><header><h2>สิทธิสุขภาพกับการตรวจสุขภาพ</h2><p>ความถี่ในการตรวจสุขภาพ แยกตามสิทธิที่ใช้</p></header><div class="cv" style="height:300px"><canvas id="cRights" aria-label="กราฟแท่งซ้อนการตรวจสุขภาพตามสิทธิ" role="img"></canvas></div><div class="legend" id="lgRights"></div></article>
   </div>
   <div class="grid">
     <article class="card c7"><header><h2>เปรียบเทียบตามแพลตฟอร์ม</h2><p>ร้อยละของไรเดอร์ในแต่ละตัวชี้วัด แถบสีเข้มคือสูงกว่าเพื่อนในแถว</p></header><div class="tw" id="heat"></div></article>
@@ -158,5 +156,6 @@
 <script src="ui.js"></script>
 <script src="extra.js"></script>
 <script src="score.js"></script>
+<script src="deck.js"></script>
 </body>
 </html>
