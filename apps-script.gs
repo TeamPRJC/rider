@@ -73,6 +73,7 @@ function doPost(e) {
     var last = sh.getLastRow();
     numCols.forEach(function (c) { var cell = sh.getRange(last, c + 1); cell.setValue(+row[c]); });
     log.appendRow([id, row[0], ev.p || '', ev.f || '', ev.d || '', last]);
+    cacheClear_();
     return json_({ ok: true });
   } catch (x) {
     return json_({ ok: false, error: String(x) });
@@ -100,6 +101,30 @@ function revokeLink(token) { var t = tokens_(); delete t[token]; PropertiesServi
 function platOf_(v) { var p = String(v || '').toLowerCase().replace(/\s/g, ''); return p.indexOf('grab') >= 0 ? 0 : p.indexOf('line') >= 0 ? 1 : p.indexOf('shopee') >= 0 ? 2 : -1; }
 
 /** ข้อมูลตามลิงก์: กรองแถวตามแพลตฟอร์มของลิงก์ที่ฝั่งเซิร์ฟเวอร์ และลบคอลัมน์ชื่อออกก่อนส่ง (ชื่อจริงไม่ออกจาก Google) */
+/* แคชผลลัพธ์ไว้ 6 ชั่วโมงต่อแพลตฟอร์ม (เร็วขึ้นมาก) และล้างแคชทันทีเมื่อมีคนกรอกฟอร์มเพิ่ม */
+var CACHE_TTL = 21600, CHUNK = 90000;
+function cacheGet_(sc) {
+  var c = CacheService.getScriptCache(), n = +c.get('n' + sc); if (!n) return null;
+  var keys = []; for (var i = 0; i < n; i++) keys.push('c' + sc + '_' + i);
+  var got = c.getAll(keys), s = '';
+  for (var j = 0; j < n; j++) { var part = got[keys[j]]; if (part == null) return null; s += part; }
+  return s;
+}
+function cachePut_(sc, str) {
+  try {
+    var c = CacheService.getScriptCache(), o = {}, n = Math.ceil(str.length / CHUNK);
+    for (var i = 0; i < n; i++) o['c' + sc + '_' + i] = str.substr(i * CHUNK, CHUNK);
+    o['n' + sc] = String(n); c.putAll(o, CACHE_TTL);
+  } catch (x) {}
+}
+function cacheClear_() {
+  var c = CacheService.getScriptCache(), keys = [];
+  Object.keys(SCOPES).forEach(function (sc) { keys.push('n' + sc); });
+  c.removeAll(keys);
+}
+/** ตั้งให้รันทุก 5 นาที (เมนูนาฬิกา > Add Trigger > warm > Time-driven) เพื่อลดอาการเปิดครั้งแรกช้า */
+function warm() { Object.keys(SCOPES).forEach(function (sc) { if (!cacheGet_(sc)) { var t = ''; var tk = tokens_(); for (var k in tk) if (String(tk[k]) === sc) { t = k; break; } if (t) cachePut_(sc, JSON.stringify(dataFor_(t))); } }); }
+
 function dataFor_(token) {
   var sc = tokens_()[token];
   if (sc === undefined || sc === null) return { ok: false, error: 'ลิงก์ไม่ถูกต้องหรือถูกยกเลิก' };
@@ -117,7 +142,14 @@ function doGet(e) {
   var a = (e && e.parameter && e.parameter.action) || 'count';
   var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
   if (!sh) return json_({ ok: false, error: 'ยังไม่ได้รัน setup()' });
-  if (a === 'data') return json_(dataFor_(String(e.parameter.k || '')));
+  if (a === 'data') {
+    var tk0 = String(e.parameter.k || ''), sc0 = tokens_()[tk0];
+    if (sc0 === undefined || sc0 === null) return json_({ ok: false, error: 'ลิงก์ไม่ถูกต้องหรือถูกยกเลิก' });
+    var hit = cacheGet_(sc0);
+    if (hit) return ContentService.createTextOutput(hit).setMimeType(ContentService.MimeType.JSON);
+    var res = JSON.stringify(dataFor_(tk0)); cachePut_(sc0, res);
+    return ContentService.createTextOutput(res).setMimeType(ContentService.MimeType.JSON);
+  }
   if (a === 'count') return json_({ ok: true, n: Math.max(0, sh.getLastRow() - 1) });
   if (a === 'export') {
     var key = PropertiesService.getScriptProperties().getProperty('READ_KEY');

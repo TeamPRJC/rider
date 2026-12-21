@@ -378,13 +378,24 @@
     const EP = (window.ROT_CONFIG && window.ROT_CONFIG.endpoint) || '';
     if (EP) {
       if (!tk) noAccess();
-      else fetch(EP + (EP.indexOf('?') < 0 ? '?' : '&') + 'action=data&k=' + encodeURIComponent(tk)).then((r) => r.json()).then((j) => {
-        if (!j.ok) { if (/ลิงก์/.test(j.error || '')) noAccess(); else $('stat').textContent = 'โหลดข้อมูลไม่ได้: ' + (j.error || ''); return; }
-        const enc = C.encodeRows(j.table);
-        if (enc.problems.length) { $('stat').textContent = 'ข้อมูลใน Google Sheet รูปแบบไม่ตรงกับที่ระบบรองรับ: ' + enc.problems[0]; return; }
-        enc.rows.forEach((r, i) => { r[62] = (j.rowNos && j.rowNos[i]) || i + 1; });
-        apply({ version: 1, source: 'Google Sheet ' + (j.at || ''), provinces: enc.provinces, dates: enc.dates, rows: enc.rows, scope: j.scope });
-      }).catch(() => { $('stat').textContent = 'เชื่อมต่อ Google Sheet ไม่ได้ ลองรีเฟรชหน้านี้อีกครั้ง'; });
+      else {
+        const CK = 'rot_cache_' + tk.slice(0, 16);
+        const build = (j) => {
+          const enc = C.encodeRows(j.table);
+          if (enc.problems.length) return null;
+          enc.rows.forEach((r, i) => { r[62] = (j.rowNos && j.rowNos[i]) || i + 1; });
+          return { version: 1, source: 'Google Sheet ' + (j.at || ''), provinces: enc.provinces, dates: enc.dates, rows: enc.rows, scope: j.scope };
+        };
+        let shownAt = null;
+        try { const c = JSON.parse(localStorage.getItem(CK) || 'null'); if (c && c.ok) { const d = build(c); if (d) { apply(d); shownAt = c.at; } } } catch (e) {}
+        fetch(EP + (EP.indexOf('?') < 0 ? '?' : '&') + 'action=data&k=' + encodeURIComponent(tk)).then((r) => r.json()).then((j) => {
+          if (!j.ok) { try { localStorage.removeItem(CK); } catch (e) {} if (/ลิงก์/.test(j.error || '')) noAccess(); else if (!shownAt) $('stat').textContent = 'โหลดข้อมูลไม่ได้: ' + (j.error || ''); return; }
+          const d = build(j);
+          if (!d) { if (!shownAt) $('stat').textContent = 'ข้อมูลใน Google Sheet รูปแบบไม่ตรงกับที่ระบบรองรับ'; return; }
+          try { localStorage.setItem(CK, JSON.stringify(j)); } catch (e) {}
+          if (j.at !== shownAt && !(shownAt && d.rows.length === S.data.rows.length && j.at === shownAt)) apply(d);
+        }).catch(() => { if (!shownAt) $('stat').textContent = 'เชื่อมต่อ Google Sheet ไม่ได้ ลองรีเฟรชหน้านี้อีกครั้ง'; });
+      }
     } else
     if (tk) fetch('d/' + tk + '.json').then((r) => { if (!r.ok) throw 0; return r.json(); }).then(apply).catch(noAccess);
     else fetch('data.json').then((r) => { if (!r.ok) throw 0; return r.json(); }).then(apply).catch(noAccess);

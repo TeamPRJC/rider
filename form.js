@@ -36,7 +36,7 @@
   if (!PROV.includes(A.prov)) A.prov = '';
   if (!PLAT.includes(A.plat)) A.plat = (qs.get('f') || '').toLowerCase().indexOf('line') >= 0 ? 'Lineman' : (qs.get('f') || '').toLowerCase().indexOf('shopee') >= 0 ? 'Shopee Food' : '';
   const EV = { p: qs.get('p') || '', f: A.plat, d: /^\d{4}-\d{2}-\d{2}$/.test(qs.get('d') || '') ? qs.get('d') : '' };
-  let lockEvent = !!(A.prov && A.plat);
+  let lockEvent = !!(A.prov && A.plat); // QR ที่ระบุจังหวัด+แพลตฟอร์มครบ: แสดงเป็นป้ายที่ล็อกไว้ (กด "เปลี่ยน" ได้)
 
   const todayBkk = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
   const dayDiff = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / 864e5);
@@ -58,7 +58,7 @@
   /* ---------- ขั้นตอน ---------- */
   const bmiLine = el('p', { class: 'live', 'aria-live': 'polite' });
   const bmiLive = () => { const w = parseFloat(A.w), h = parseFloat(A.h); bmiLine.textContent = w > 0 && h > 0 ? 'ดัชนีมวลกาย (BMI) ประมาณ ' + (w / ((h / 100) ** 2)).toFixed(1) : ''; };
-  const STEPS = [
+  const STEPS0 = [
     { id: 'intro', title: 'ก่อนเริ่ม', body: () => [
       el('p', { class: 'lead' }, 'แบบประเมินสุขภาพไรเดอร์ใช้เวลาประมาณ 8–10 นาที ตอบเสร็จจะเห็นผลสุขภาพของตัวเองทันที'),
       el('div', { class: 'consent' },
@@ -108,6 +108,21 @@
       field('ท่านคิดว่าวิธีการไหนจะช่วยลดผลกระทบนี้ได้ (ไม่บังคับ)', 'เลือกได้มากกว่า 1 ข้อ', choice('fs', FUELS, () => A.fs, (v) => (A.fs = v), { multi: true }), 'fs')
     ], check: () => { if (!A.chk) return ['chk', 'กรุณาเลือก']; if (!A.rights.length) return ['rights', 'กรุณาเลือกอย่างน้อย 1 ข้อ']; if (!A.fi.length) return ['fi', 'กรุณาเลือกอย่างน้อย 1 ข้อ']; } }
   ];
+  /* รวม 8 ส่วนเดิมเป็น 4 ส่วน (คำถามและลำดับข้อเหมือนเดิมทุกข้อ ข้อมูลที่เก็บไม่เปลี่ยน) */
+  const byId = {}; STEPS0.forEach((x) => { byId[x.id] = x; });
+  const sub = (t) => el('h3', { class: 'sub' }, t);
+  const combine = (title, ids, heads) => ({
+    id: ids[0], ids, title,
+    body: () => ids.flatMap((i, k) => { const x = byId[i]; return [heads[k] ? sub(heads[k]) : null, x.intro ? el('p', { class: 'lead' }, x.intro) : null, ...x.body()].filter(Boolean); }),
+    check: () => { for (const i of ids) { const r = byId[i].check && byId[i].check(); if (r) return r; } }
+  });
+  const STEPS = [
+    combine('ก่อนเริ่ม', ['intro'], [null]),
+    combine('ข้อมูลทั่วไปและพฤติกรรม', ['gen', 'body'], ['ข้อมูลทั่วไป', 'รูปร่างและพฤติกรรม']),
+    combine('สุขภาพใจและการนอนหลับ', ['tm', 'sl'], ['ความรู้สึกและสุขภาพใจ', 'การนอนหลับ']),
+    combine('การขับขี่ อาการปวดเมื่อย และสิทธิสุขภาพ', ['ac', 'pn', 'he'], ['พฤติกรรมการขับขี่', 'อาการปวดเมื่อย', 'สิทธิ การตรวจสุขภาพ และผลกระทบ'])
+  ];
+  const has = (st, id) => st.ids.includes(id);
   function firstMissing(key, n) { for (let i = 0; i < n; i++) if (!A[key][i]) return [key + i, 'กรุณาเลือกคำตอบข้อนี้']; }
 
   /* ---------- สร้างแถว 63 ช่อง ---------- */
@@ -146,15 +161,15 @@
   function render() {
     root.replaceChildren();
     const s = STEPS[cur];
-    root.append(el('div', { class: 'prog', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': total, 'aria-valuenow': cur + 1, 'aria-label': 'ความคืบหน้า' }, el('i', { style: 'width:' + Math.round(((cur + 1) / (total + 1)) * 100) + '%' })), el('p', { class: 'stp' }, 'ส่วนที่ ' + (cur + 1) + ' จาก ' + total), el('h1', null, s.title));
+    root.append(el('div', { class: 'prog', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': total, 'aria-valuenow': cur + 1, 'aria-label': 'ความคืบหน้า' }, el('i', { style: 'width:' + Math.round(((cur + 1) / (total + 1)) * 100) + '%' })), el('p', { class: 'stp' }, cur === 0 ? 'ก่อนเริ่ม' : 'ส่วนที่ ' + cur + ' จาก ' + (total - 1)), el('h1', null, s.title));
     if (s.intro) root.append(el('p', { class: 'lead' }, s.intro));
-    if (s.id === 'intro' && (!CFG.endpoint)) root.append(el('p', { class: 'demo' }, 'โหมดทดลอง: ฟอร์มนี้ยังไม่ได้เชื่อมกับ Google Sheet คำตอบจะไม่ถูกส่งไปที่ใด'));
-    if (s.id === 'intro' && expired) root.append(el('p', { class: 'demo bad' }, 'ลิงก์/QR นี้ใช้สำหรับกิจกรรมวันที่ ' + EV.d + ' ซึ่งผ่านมาแล้ว หากท่านเข้าร่วมกิจกรรมนี้จริง กรุณาแจ้งทีมงาน'));
+    if (has(s, 'intro') && (!CFG.endpoint)) root.append(el('p', { class: 'demo' }, 'โหมดทดลอง: ฟอร์มนี้ยังไม่ได้เชื่อมกับ Google Sheet คำตอบจะไม่ถูกส่งไปที่ใด'));
+    if (has(s, 'intro') && expired) root.append(el('p', { class: 'demo bad' }, 'ลิงก์/QR นี้ใช้สำหรับกิจกรรมวันที่ ' + EV.d + ' ซึ่งผ่านมาแล้ว หากท่านเข้าร่วมกิจกรรมนี้จริง กรุณาแจ้งทีมงาน'));
     s.body().flat().forEach((n) => root.append(n));
-    if (s.id === 'intro') { const c = $('#cons', root); if (c) c.checked = A.consent; }
+    if (has(s, 'intro')) { const c = $('#cons', root); if (c) c.checked = A.consent; }
     const nav = el('div', { class: 'nav' }, cur > 0 ? el('button', { type: 'button', class: 'btn', onclick: () => { cur--; render(); scrollTo(0, 0); } }, 'ย้อนกลับ') : el('span'),
-      el('button', { type: 'button', class: 'btn primary', id: 'next', onclick: next }, cur === total - 1 ? 'ส่งคำตอบ' : 'ถัดไป'));
-    root.append(nav); if (s.id === 'body') bmiLive();
+      el('button', { type: 'button', class: 'btn primary', id: 'next', onclick: next }, cur === total - 1 ? 'ส่งคำตอบ' : cur === 0 ? 'เริ่มตอบแบบประเมิน' : 'ถัดไป'));
+    root.append(nav); if (has(s, 'body')) bmiLive();
   }
   function next() {
     const s = STEPS[cur]; const bad = s.check && s.check();
