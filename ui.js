@@ -312,11 +312,11 @@
     const enc = C.encodeRows(table);
     if (enc.problems.length) { out.innerHTML = '<p class="err"><b>ไฟล์รูปแบบไม่ตรงกับที่ระบบรองรับ</b></p><ul class="err">' + enc.problems.map((p) => '<li>' + p + '</li>').join('') + '</ul>'; return; }
     const pl = [0, 0, 0]; enc.rows.forEach((r) => { if (r[3] >= 0) pl[r[3]]++; }); const iss = Object.entries(enc.issues);
-    S.pending = { version: 1, source: src, provinces: enc.provinces, dates: enc.dates, rows: enc.rows }; S.lastIssues = enc.issues;
+    S.pending = { version: 1, source: src, provinces: enc.provinces, dates: enc.dates, rows: enc.rows }; S.pendingNames = table.slice(1).filter((r) => r && r.some((x) => x !== null && x !== undefined && String(x).trim() !== '')).map((r) => String(r[1] == null ? '' : r[1]).trim()); S.lastIssues = enc.issues;
     out.innerHTML = '<p><b>อ่านได้ ' + nf(enc.rows.length) + ' แถว</b> จากชีต "' + name + '" · ' + enc.provinces.length + ' จังหวัด · ' + thDate(enc.dates[0]) + ' ถึง ' + thDate(enc.dates[enc.dates.length - 1]) + '</p><p class="muted">Grab ' + nf(pl[0]) + ' · Line Man ' + nf(pl[1]) + ' · Shopee Food ' + nf(pl[2]) + ' · ชื่อผู้ตอบถูกตัดออก เหลือเพียงเลขลำดับ</p>' +
       (iss.length ? '<p class="err" style="margin-top:8px">พบคำตอบที่ไม่รู้จัก ' + iss.length + ' แบบ (นับเป็นไม่มีข้อมูล):</p><ul class="err">' + iss.slice(0, 6).map((i) => '<li>' + i[0] + ' × ' + i[1] + '</li>').join('') + '</ul>' : '<p style="margin-top:8px">ตรวจแล้ว ไม่พบคำตอบผิดรูปแบบ</p>') +
       '<div class="row" style="justify-content:flex-start"><button class="btn primary" id="useData">ใช้ข้อมูลนี้ในหน้านี้</button><button class="btn" id="dlJson">ดาวน์โหลด data.json</button></div>';
-    $('useData').onclick = () => { S.data = S.pending; applyFilters(); closeDlg('dlgUp'); toast('อัปเดตข้อมูลแล้ว ' + nf(S.data.rows.length) + ' คน'); };
+    $('useData').onclick = () => { S.data = S.pending; S.names = S.pendingNames || null; applyFilters(); closeDlg('dlgUp'); toast('อัปเดตข้อมูลแล้ว ' + nf(S.data.rows.length) + ' คน'); };
     $('dlJson').onclick = () => { try { const b = new Blob([JSON.stringify(S.pending)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'data.json'; document.body.appendChild(a); a.click(); a.remove(); toast('กำลังดาวน์โหลด data.json'); } catch (x) { toast('ดาวน์โหลดไม่ได้ในหน้าตัวอย่างนี้ ใช้ได้เมื่ออยู่บน GitHub Pages'); } };
   }
   function handleFile(file) {
@@ -378,6 +378,6 @@
     if (tk) fetch('d/' + tk + '.json').then((r) => { if (!r.ok) throw 0; return r.json(); }).then(apply).catch(noAccess);
     else fetch('data.json').then((r) => { if (!r.ok) throw 0; return r.json(); }).then(apply).catch(noAccess);
   }
-  window.ROT = { S, C, PR, DOMAINS, mk, nf, p1, pc, css, BAND, CAT, PCOL, toast, ingest, openDlg, closeDlg, applyFilters, thDate, P, legendHTML, hbar };
+  window.ROT = { S, XLSX_OK: () => typeof XLSX !== 'undefined', C, PR, DOMAINS, mk, nf, p1, pc, css, BAND, CAT, PCOL, toast, ingest, openDlg, closeDlg, applyFilters, thDate, P, legendHTML, hbar };
   init();
 })();

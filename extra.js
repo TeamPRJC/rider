@@ -135,7 +135,7 @@
   }
   function acts() {
     const a = document.querySelector('.acts'); if (!a || $('btnPdf')) return;
-    const pdf = document.createElement('button'); pdf.className = 'btn'; pdf.id = 'btnPdf'; pdf.textContent = 'ส่งออกสไลด์ PDF'; pdf.onclick = () => (R.exportDeck ? R.exportDeck() : window.print());
+    const pdf = document.createElement('button'); pdf.className = 'btn'; pdf.id = 'btnPdf'; pdf.textContent = 'ส่งออก'; pdf.onclick = () => (R.openExport ? R.openExport() : R.exportDeck ? R.exportDeck() : window.print());
     const q = document.createElement('a'); q.className = 'btn'; q.id = 'btnQr'; q.href = 'qr.html'; q.innerHTML = 'QR / ฟอร์ม <span class="dev">อยู่ระหว่างพัฒนา</span>';
     a.insertBefore(q, a.firstChild); a.insertBefore(pdf, a.firstChild);
     window.addEventListener('beforeprint', () => Object.values(S.charts).forEach((c) => { try { c.resize(); } catch (e) {} }));
