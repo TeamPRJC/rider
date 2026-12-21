@@ -270,3 +270,19 @@ html{-webkit-text-size-adjust:100%}
 .logos{display:flex;gap:8px;margin-left:auto;align-items:center}
 .logos img{height:44px;width:auto;background:#fff;border-radius:10px;padding:3px 8px;border:1px solid var(--line);display:block}
 @media(max-width:780px){.logos{width:100%;margin-left:0;justify-content:flex-end}.logos img{height:34px}}
+
+/* หน้ารอโหลดข้อมูล: แสดงจนกว่าข้อมูลจะพร้อม แล้วค่อยเข้าหน้าจริง */
+#boot{position:fixed;inset:0;z-index:9999;background:var(--bg);display:grid;place-items:center;padding:24px;transition:opacity .35s ease,visibility .35s}
+#boot.off{opacity:0;visibility:hidden;pointer-events:none}
+#boot .bt{text-align:center;max-width:420px;width:100%}
+#boot .bl{display:flex;gap:10px;justify-content:center;margin-bottom:18px}
+#boot .bl img{height:48px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px 10px}
+#boot h1{font:700 22px/1.3 var(--display);margin:0 0 4px;color:var(--ink)}
+#boot .bm{margin:0 0 22px;font:500 16px/1.5 var(--body);color:var(--ink)}
+#boot .bs{margin:18px 0 0;font-size:13.5px;line-height:1.6;color:var(--muted)}
+#boot .route{position:relative;height:6px;border-radius:99px;background:var(--surface2);overflow:hidden}
+#boot .route::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,var(--line) 0 10px,transparent 10px 18px);opacity:.9}
+#boot .route i{position:absolute;top:0;left:-30%;width:30%;height:100%;border-radius:99px;background:var(--accent);animation:bootrun 1.3s cubic-bezier(.5,0,.3,1) infinite}
+@keyframes bootrun{to{left:100%}}
+#boot .bretry{margin-top:16px;font:600 14px var(--body);padding:10px 20px;border-radius:999px;border:0;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+#boot.err .route{display:none}#boot.err .bm{color:var(--b3)}

@@ -363,6 +363,10 @@
     const v0 = location.hash.slice(1); if (['exec', 'academic', 'me'].includes(v0)) { S.view = v0; document.querySelectorAll('.view').forEach((x) => x.classList.toggle('on', x.id === 'v-' + v0)); document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === v0))); }
     const tk = (new URLSearchParams(location.search).get('k') || '').replace(/[^A-Za-z0-9_-]/g, '');
     const noAccess = () => { document.body.innerHTML = '<div style="min-height:100vh;display:grid;place-items:center;font-family:inherit;text-align:center;padding:24px"><div><h1 style="margin:0 0 8px">ต้องใช้ลิงก์ที่ได้รับจากทีมงาน</h1><p style="color:#6b7280;margin:0">หน้านี้เปิดดูได้เฉพาะผู้ที่ได้รับลิงก์โดยตรง กรุณาติดต่อผู้ส่งลิงก์ให้</p></div></div>'; };
+    const boot = $('boot');
+    const bootOff = () => { if (!boot) return; clearTimeout(bootT); boot.classList.add('off'); setTimeout(() => boot.remove(), 500); };
+    const bootErr = (m) => { if (!boot) { $('stat').textContent = m; return; } clearTimeout(bootT); boot.classList.add('err'); $('bootMsg').textContent = m; $('bootSub').textContent = 'ตรวจสอบอินเทอร์เน็ต แล้วลองใหม่อีกครั้ง'; $('bootRetry').hidden = false; };
+    const bootT = setTimeout(() => { const b = $('bootSub'); if (b) b.textContent = 'ใช้เวลานานกว่าปกติเล็กน้อย กำลังรอข้อมูลจาก Google Sheet อย่าปิดหน้านี้'; }, 7000);
     const apply = (j) => {
       S.data = j;
       const sc = typeof j.scope === 'number' ? j.scope : -1;
@@ -374,6 +378,7 @@
         document.querySelectorAll('.only-all').forEach((x) => x.remove());
       }
       applyFilters();
+      bootOff();
     };
     const EP = (window.ROT_CONFIG && window.ROT_CONFIG.endpoint) || '';
     if (EP) {
@@ -389,12 +394,12 @@
         let shownAt = null;
         try { const c = JSON.parse(localStorage.getItem(CK) || 'null'); if (c && c.ok) { const d = build(c); if (d) { apply(d); shownAt = c.at; } } } catch (e) {}
         fetch(EP + (EP.indexOf('?') < 0 ? '?' : '&') + 'action=data&k=' + encodeURIComponent(tk)).then((r) => r.json()).then((j) => {
-          if (!j.ok) { try { localStorage.removeItem(CK); } catch (e) {} if (/ลิงก์/.test(j.error || '')) noAccess(); else if (!shownAt) $('stat').textContent = 'โหลดข้อมูลไม่ได้: ' + (j.error || ''); return; }
+          if (!j.ok) { try { localStorage.removeItem(CK); } catch (e) {} if (/ลิงก์/.test(j.error || '')) noAccess(); else if (!shownAt) bootErr('โหลดข้อมูลไม่ได้: ' + (j.error || '')); return; }
           const d = build(j);
-          if (!d) { if (!shownAt) $('stat').textContent = 'ข้อมูลใน Google Sheet รูปแบบไม่ตรงกับที่ระบบรองรับ'; return; }
+          if (!d) { if (!shownAt) bootErr('ข้อมูลใน Google Sheet รูปแบบไม่ตรงกับที่ระบบรองรับ'); return; }
           try { localStorage.setItem(CK, JSON.stringify(j)); } catch (e) {}
           if (j.at !== shownAt && !(shownAt && d.rows.length === S.data.rows.length && j.at === shownAt)) apply(d);
-        }).catch(() => { if (!shownAt) $('stat').textContent = 'เชื่อมต่อ Google Sheet ไม่ได้ ลองรีเฟรชหน้านี้อีกครั้ง'; });
+        }).catch(() => { if (!shownAt) bootErr('เชื่อมต่อ Google Sheet ไม่ได้'); });
       }
     } else
     if (tk) fetch('d/' + tk + '.json').then((r) => { if (!r.ok) throw 0; return r.json(); }).then(apply).catch(noAccess);
