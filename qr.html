@@ -49,12 +49,13 @@ label{display:grid;gap:5px;margin:12px 0;font-weight:500}input,select{font:inher
   <div class="card noprint" style="margin-top:16px;text-align:center"><p class="hint">จำนวนคำตอบที่ส่งเข้ามาแล้วทั้งหมด</p><div class="cnt" id="cnt">–</div><p class="hint" id="cntnote"></p><button class="btn" id="rf">รีเฟรชตัวเลข</button></div>
 </section>
 </main>
-<script src="config.js?v=20261222c"></script>
-<script src="qrcode.js?v=20261222c"></script>
+<script src="config.js?v=20261222d"></script>
+<script src="qrcode.js?v=20261222d"></script>
 <script>
 (function(){
   const $=(i)=>document.getElementById(i), CFG=window.ROT_CONFIG||{};
   try{const k=(new URLSearchParams(location.search).get('k')||sessionStorage.getItem('rot_k')||'').replace(/[^A-Za-z0-9_-]/g,'');if(k)$('back').href='index.html?k='+k}catch(e){}
+  $('back').addEventListener('click',function(e){try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&/index\.html|\/$/.test(new URL(document.referrer).pathname)&&history.length>1){e.preventDefault();history.back()}}catch(x){}});
   $('date').value=new Date(Date.now()+7*3600e3).toISOString().slice(0,10);
   $('base').value=location.href.replace(/[#?].*$/,'').replace(/[^\/]*$/,'form.html');
   const THD=(d)=>{const m=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];const a=d.split('-');return +a[2]+' '+m[+a[1]-1]+' '+(+a[0]+543)};
