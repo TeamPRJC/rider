@@ -29,7 +29,7 @@ label{display:grid;gap:5px;margin:12px 0;font-weight:500}input,select{font:inher
 </style>
 </head>
 <body>
-<header><a href="index.html" style="color:inherit;text-decoration:none;margin-right:12px;padding:4px 10px;border:1px solid currentColor;border-radius:999px;font-size:13px;opacity:.9">← กลับหน้าแดชบอร์ด</a>Rider On Tour · สร้าง QR ประจำกิจกรรม <span class="dev">อยู่ระหว่างพัฒนา</span></header>
+<header><a href="index.html" style="color:inherit;text-decoration:none;margin-right:12px;padding:4px 10px;border:1px solid currentColor;border-radius:999px;font-size:13px;opacity:.9">← กลับหน้าแดชบอร์ด</a>Rider On Tour · สร้าง QR ประจำกิจกรรม</header>
 <main>
 <section class="card ctl">
   <h1>ข้อมูลกิจกรรม</h1><p class="hint">เลือกจังหวัดและแพลตฟอร์มเพื่อให้ QR กรอกให้ผู้ตอบล่วงหน้า (ผู้ตอบแก้ได้) หรือเว้นไว้ให้ผู้ตอบเลือกเอง</p>
@@ -44,14 +44,13 @@ label{display:grid;gap:5px;margin:12px 0;font-weight:500}input,select{font:inher
   <div class="warn" id="warn"></div>
 </section>
 <section>
-  <p class="noprint" style="text-align:center;margin:0 0 10px"><span class="dev">อยู่ระหว่างพัฒนา</span> <span class="hint">ส่วนสแกนเพื่อประเมินสุขภาพยังอยู่ระหว่างพัฒนา (ป้ายนี้ไม่ติดไปกับโปสเตอร์ที่พิมพ์)</span></p>
   <div class="poster" id="poster"><h2>สแกนเพื่อประเมินสุขภาพ</h2><p class="sub">ฟรี · ใช้เวลา 8–10 นาที · ดูผลของตัวเองได้ทันที</p><div id="qr"></div><div class="ev" id="evt"></div><div class="meta" id="meta"></div>
   <div class="steps"><span>1 เปิดกล้องมือถือ</span><span>2 สแกน QR</span><span>3 ตอบคำถาม</span></div><p class="meta" style="font-size:13px;margin-top:14px">ไม่ต้องกรอกชื่อจริง · ข้อมูลใช้สรุปภาพรวม ไม่เปิดเผยรายบุคคล</p></div>
   <div class="card noprint" style="margin-top:16px;text-align:center"><p class="hint">จำนวนคำตอบที่ส่งเข้ามาแล้วทั้งหมด</p><div class="cnt" id="cnt">–</div><p class="hint" id="cntnote"></p><button class="btn" id="rf">รีเฟรชตัวเลข</button></div>
 </section>
 </main>
-<script src="config.js"></script>
-<script src="qrcode.js"></script>
+<script src="config.js?v=20261222b"></script>
+<script src="qrcode.js?v=20261222b"></script>
 <script>
 (function(){
   const $=(i)=>document.getElementById(i), CFG=window.ROT_CONFIG||{};

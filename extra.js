@@ -136,7 +136,7 @@
   function acts() {
     const a = document.querySelector('.acts'); if (!a || $('btnPdf')) return;
     const pdf = document.createElement('button'); pdf.className = 'btn'; pdf.id = 'btnPdf'; pdf.textContent = 'ส่งออก'; pdf.onclick = () => (R.openExport ? R.openExport() : R.exportDeck ? R.exportDeck() : window.print());
-    const q = document.createElement('a'); q.className = 'btn'; q.id = 'btnQr'; q.href = 'qr.html'; q.innerHTML = 'QR / ฟอร์ม <span class="dev">อยู่ระหว่างพัฒนา</span>';
+    const q = document.createElement('a'); q.className = 'btn'; q.id = 'btnQr'; q.href = 'qr.html'; q.textContent = 'QR / ฟอร์ม';
     a.insertBefore(q, a.firstChild); a.insertBefore(pdf, a.firstChild);
     window.addEventListener('beforeprint', () => Object.values(S.charts).forEach((c) => { try { c.resize(); } catch (e) {} }));
   }
@@ -145,7 +145,7 @@
   function live() {
     const dlg = $('dlgUp'); if (!dlg || $('liveBox')) return;
     const box = document.createElement('div'); box.id = 'liveBox'; box.style.cssText = 'border:1px solid var(--line);border-radius:12px;padding:12px;margin:14px 0';
-    box.innerHTML = '<h3>ดึงข้อมูลสดจากฟอร์ม (Google Sheet) <span class="dev">อยู่ระหว่างพัฒนา</span></h3>' + (CFG.endpoint ? '<p class="muted" style="margin:4px 0 8px">ใส่รหัสอ่านของทีมวิจัย (READ_KEY) ระบบเก็บรหัสไว้เฉพาะในแท็บนี้ ไม่บันทึกลงเว็บ</p><div class="row" style="justify-content:flex-start"><input id="liveKey" type="password" autocomplete="off" placeholder="รหัสอ่าน" style="flex:1;min-width:180px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)"><button class="btn" id="liveGo">ดึงข้อมูลล่าสุด</button></div>' : '<p class="muted" style="margin:4px 0 0">ยังไม่ได้ตั้งค่า endpoint ใน config.js (ดูไฟล์ README-ฟอร์ม.md)</p>');
+    box.innerHTML = '<h3>ดึงข้อมูลสดจากฟอร์ม (Google Sheet)</h3>' + (CFG.endpoint ? '<p class="muted" style="margin:4px 0 8px">ใส่รหัสอ่านของทีมวิจัย (READ_KEY) ระบบเก็บรหัสไว้เฉพาะในแท็บนี้ ไม่บันทึกลงเว็บ</p><div class="row" style="justify-content:flex-start"><input id="liveKey" type="password" autocomplete="off" placeholder="รหัสอ่าน" style="flex:1;min-width:180px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)"><button class="btn" id="liveGo">ดึงข้อมูลล่าสุด</button></div>' : '<p class="muted" style="margin:4px 0 0">ยังไม่ได้ตั้งค่า endpoint ใน config.js (ดูไฟล์ README-ฟอร์ม.md)</p>');
     const up = $('upRes'); up.parentNode.insertBefore(box, up);
     if (!CFG.endpoint) return;
     try { $('liveKey').value = sessionStorage.getItem('rot-key') || ''; } catch (e) {}

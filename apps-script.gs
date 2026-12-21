@@ -72,6 +72,7 @@ function doPost(e) {
     sh.appendRow(row);
     var last = sh.getLastRow();
     numCols.forEach(function (c) { var cell = sh.getRange(last, c + 1); cell.setValue(+row[c]); });
+    assignIds_(sh);
     log.appendRow([id, row[0], ev.p || '', ev.f || '', ev.d || '', last]);
     cacheClear_();
     return json_({ ok: true });
@@ -102,7 +103,7 @@ function platOf_(v) { var p = String(v || '').toLowerCase().replace(/\s/g, ''); 
 
 /** ข้อมูลตามลิงก์: กรองแถวตามแพลตฟอร์มของลิงก์ที่ฝั่งเซิร์ฟเวอร์ และลบคอลัมน์ชื่อออกก่อนส่ง (ชื่อจริงไม่ออกจาก Google) */
 /* แคชผลลัพธ์ไว้ 6 ชั่วโมงต่อแพลตฟอร์ม (เร็วขึ้นมาก) และล้างแคชทันทีเมื่อมีคนกรอกฟอร์มเพิ่ม */
-var CACHE_TTL = 21600, CHUNK = 90000;
+var CACHE_TTL = 3600, CHUNK = 90000;
 function cacheGet_(sc) {
   var c = CacheService.getScriptCache(), n = +c.get('n' + sc); if (!n) return null;
   var keys = []; for (var i = 0; i < n; i++) keys.push('c' + sc + '_' + i);
@@ -122,18 +123,56 @@ function cacheClear_() {
   Object.keys(SCOPES).forEach(function (sc) { keys.push('n' + sc); });
   c.removeAll(keys);
 }
+/** รันเองเมื่อแก้หรือลบข้อมูลในชีตแล้วอยากให้แดชบอร์ดเห็นทันที */
+function clearCache() { cacheClear_(); Logger.log('ล้างแคชแล้ว เปิดแดชบอร์ดใหม่จะเห็นข้อมูลล่าสุด'); }
+/** รันครั้งเดียว: ให้ล้างแคชอัตโนมัติทุกครั้งที่มีการแก้ ลบ หรือแทรกแถวในชีต */
+function installChangeTrigger() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'onSheetChange_') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('onSheetChange_').forSpreadsheet(SpreadsheetApp.getActiveSpreadsheet()).onChange().create();
+  Logger.log('ตั้งค่าแล้ว');
+}
+function onSheetChange_() { cacheClear_(); }
 /** ตั้งให้รันทุก 5 นาที (เมนูนาฬิกา > Add Trigger > warm > Time-driven) เพื่อลดอาการเปิดครั้งแรกช้า */
 function warm() { Object.keys(SCOPES).forEach(function (sc) { if (!cacheGet_(sc)) { var t = ''; var tk = tokens_(); for (var k in tk) if (String(tk[k]) === sc) { t = k; break; } if (t) cachePut_(sc, JSON.stringify(dataFor_(t))); } }); }
+
+/* ---------- รหัสไรเดอร์ถาวร (คอลัมน์ที่ 64 ชื่อ "รหัสถาวร") ----------
+ * แถวที่มีอยู่แล้วได้รหัส = เลขแถวข้อมูลปัจจุบัน (ตรงกับ R0001… ที่ใช้อยู่) ส่วนแถวใหม่ได้เลขถัดจากค่าสูงสุดเสมอ
+ * ลบแถวกลางตารางแล้วรหัสของคนอื่นจะไม่เลื่อน และรหัสที่เคยใช้แล้วจะไม่ถูกนำกลับมาใช้ซ้ำ (ยกเว้นลบแถวท้ายสุดแล้วเพิ่มใหม่) */
+var ID_COL = 64;
+function assignIds_(sh) {
+  var last = sh.getLastRow(); if (last < 2) return;
+  var rng = sh.getRange(2, ID_COL, last - 1, 1), ids = rng.getValues();
+  var a = sh.getRange(2, 1, last - 1, 1).getValues(), max = 0, any = false, i;
+  for (i = 0; i < ids.length; i++) { var v = +ids[i][0]; if (v > 0) { any = true; if (v > max) max = v; } }
+  var todo = false;
+  for (i = 0; i < ids.length; i++) {
+    if (String(a[i][0]).trim() === '' && String(ids[i][0]).trim() === '') continue;   // แถวว่าง
+    if (!(+ids[i][0] > 0)) { ids[i][0] = any ? ++max : i + 1; todo = true; }
+  }
+  if (!sh.getRange(1, ID_COL).getValue()) sh.getRange(1, ID_COL).setValue('รหัสถาวร');
+  if (todo) rng.setValues(ids);
+}
+function ensureIds_(sh) {
+  var last = sh.getLastRow(); if (last < 2) return;
+  var ids = sh.getRange(2, ID_COL, last - 1, 1).getValues(), a = sh.getRange(2, 1, last - 1, 1).getValues();
+  for (var i = 0; i < ids.length; i++) if (String(a[i][0]).trim() !== '' && !(+ids[i][0] > 0)) {
+    var lock = LockService.getScriptLock(); lock.waitLock(20000);
+    try { assignIds_(sh); } finally { lock.releaseLock(); }
+    return;
+  }
+}
 
 function dataFor_(token) {
   var sc = tokens_()[token];
   if (sc === undefined || sc === null) return { ok: false, error: 'ลิงก์ไม่ถูกต้องหรือถูกยกเลิก' };
   var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
-  var all = sh.getDataRange().getDisplayValues(), out = [all[0]], nos = [];
+  ensureIds_(sh);
+  var all = sh.getRange(1, 1, Math.max(1, sh.getLastRow()), ID_COL).getDisplayValues(), out = [all[0].slice(0, 63)], nos = [];
   for (var i = 1; i < all.length; i++) {
-    var r = all[i]; if (!r.some(function (x) { return String(x).trim() !== ''; })) continue;
+    var r = all[i]; if (!r.slice(0, 63).some(function (x) { return String(x).trim() !== ''; })) continue;
     if (sc >= 0 && platOf_(r[7]) !== sc) continue;
-    r = r.slice(); r[1] = ''; out.push(r); nos.push(i);   // nos = เลขแถวข้อมูลในชีต (เริ่ม 1) ใช้เป็นรหัส R0001 ให้คงที่ทุกลิงก์
+    var id = +r[ID_COL - 1] || i;
+    r = r.slice(0, 63); r[1] = ''; out.push(r); nos.push(id);   // nos = รหัสถาวร ใช้เป็น R0001 ให้คงที่ทุกลิงก์
   }
   return { ok: true, scope: sc, table: out, rowNos: nos, at: nowBkk_() };
 }
