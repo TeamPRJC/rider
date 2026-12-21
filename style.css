@@ -266,3 +266,7 @@ html{-webkit-text-size-adjust:100%}
 .bm-lists{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
 .bm-h{margin:0;font-size:14px}
 @media (max-width:560px){.bm2,.bm-lists{grid-template-columns:1fr}}
+
+.logos{display:flex;gap:8px;margin-left:auto;align-items:center}
+.logos img{height:44px;width:auto;background:#fff;border-radius:10px;padding:3px 8px;border:1px solid var(--line);display:block}
+@media(max-width:780px){.logos{width:100%;margin-left:0;justify-content:flex-end}.logos img{height:34px}}

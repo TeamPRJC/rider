@@ -83,11 +83,11 @@
     return '<section class="dk-s dk-cov">' +
       '<div style="position:absolute;right:-200px;bottom:-290px;width:580px;height:580px;border-radius:50%;background:' + OR + ';opacity:.92"></div>' +
       '<div style="position:absolute;right:-110px;bottom:-220px;width:430px;height:430px;border-radius:50%;border:3px solid rgba(255,255,255,.55)"></div>' +
-      '<div style="position:absolute;left:72px;top:64px;font-size:22px;letter-spacing:2px;font-weight:600;color:#FFC799">RIDER ON TOUR</div>' +
-      '<div style="position:absolute;left:72px;top:140px;width:760px"><div style="font-size:96px;font-weight:700;line-height:1.1">สุขภาพไรเดอร์</div>' +
+      '<div style="position:absolute;left:72px;top:52px;background:#fff;border-radius:18px;padding:10px 22px;display:flex;align-items:center;gap:26px"><img src="logo-healthyrider.png" alt="" style="height:70px;width:auto;display:block"><div style="width:2px;height:58px;background:#DCE3EA"></div><img src="logo-thaihealth.png" alt="" style="height:70px;width:auto;display:block"></div>' +
+      '<div style="position:absolute;left:72px;top:176px;width:760px"><div style="font-size:96px;font-weight:700;line-height:1.1">สุขภาพไรเดอร์</div>' +
       '<div style="font-size:42px;font-weight:600;color:#FFC799;margin-top:12px">' + esc(fi.scope) + ' · ' + esc(fi.scope2) + '</div>' +
       '<div style="font-size:24px;margin-top:18px;opacity:.92">ผลการประเมินสุขภาพจากกิจกรรม Rider On Tour</div></div>' +
-      '<div style="position:absolute;left:72px;top:432px;width:700px"><div style="font-size:16px;opacity:.75;margin-bottom:8px">ขอบเขตข้อมูลที่แสดงในรายงานนี้</div>' + chips + '</div>' +
+      '<div style="position:absolute;left:72px;top:456px;width:700px"><div style="font-size:16px;opacity:.75;margin-bottom:8px">ขอบเขตข้อมูลที่แสดงในรายงานนี้</div>' + chips + '</div>' +
       '<div style="position:absolute;left:72px;bottom:58px;font-size:20px;line-height:1.6"><div>ข้อมูลช่วง <b>' + esc(dataRange()) + '</b></div><div style="opacity:.85">จัดทำเมื่อ ' + esc(thLong(now)) + ' เวลา ' + esc(thTime(now)) + ' น.</div></div>' +
       '<div style="position:absolute;right:70px;top:70px;width:300px">' + tile(nf(N) + ' คน', 'ผู้ตอบแบบประเมิน') + tile(nf(prov), 'จังหวัด') + tile(nf(plats), 'แพลตฟอร์ม') + '</div></section>';
   }
@@ -194,7 +194,7 @@
       setBtn('กำลังเตรียม…');
       try { await Promise.all([loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'), loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')]); } catch (e) { R.toast('โหลดตัวสร้างไฟล์ไม่ได้ (ต้องเชื่อมต่ออินเทอร์เน็ต) จึงใช้การพิมพ์แทน'); window.print(); return; }
       if (prevView !== 'exec') { const t = $('tab-exec'); if (t) t.click(); await sleep(1000); }
-      await (document.fonts && document.fonts.ready); await sleep(300);
+      await (document.fonts && document.fonts.ready); await sleep(300); await Promise.all(['logo-healthyrider.png', 'logo-thaihealth.png'].map((s) => new Promise((ok) => { const im = new Image(); im.onload = im.onerror = ok; im.src = s; })));
       const now = new Date(), fi = filterInfo(), N = S.D.length;
       const body = [overview(), summary(), problems(), profile(), pain(), fuel(), provinces()].concat(policy(), [notes(N)]).filter(Boolean);
       const total = body.length + 1;

@@ -79,10 +79,45 @@ function doPost(e) {
   } finally { try { lock.releaseLock(); } catch (y) {} }
 }
 
+
+/* ---------- ลิงก์ดูแดชบอร์ดแยกแพลตฟอร์ม (ข้อมูลอยู่ใน Google Sheet ไม่อยู่บน GitHub) ----------
+ * SITE_URL = ที่อยู่เว็บแดชบอร์ดบน GitHub Pages
+ * รัน makeLinks() ครั้งเดียว (รันซ้ำได้ รหัสเดิมไม่เปลี่ยน) แล้วดูลิงก์ 4 เส้นที่ Execution log
+ * ถ้าลิงก์หลุด: รัน revokeLink('<รหัสท้ายลิงก์>') แล้วรัน makeLinks() ใหม่ จะได้ลิงก์ใหม่ของแพลตฟอร์มนั้น */
+var SITE_URL = 'https://teamprjc.github.io/rider/';
+var SCOPES = { '-1': 'รวมทุกแพลตฟอร์ม', '0': 'Grab', '1': 'Line Man', '2': 'Shopee Food' };
+
+function tokens_() { return JSON.parse(PropertiesService.getScriptProperties().getProperty('TOKENS') || '{}'); } // {รหัส: scope}
+function makeLinks() {
+  var t = tokens_(), have = {}; Object.keys(t).forEach(function (k) { have[t[k]] = k; });
+  Object.keys(SCOPES).forEach(function (sc) {
+    if (!have[sc]) { var k = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '').slice(0, 8); t[k] = +sc; have[sc] = k; }
+  });
+  PropertiesService.getScriptProperties().setProperty('TOKENS', JSON.stringify(t));
+  Object.keys(SCOPES).forEach(function (sc) { Logger.log(SCOPES[sc] + '\n' + SITE_URL + '?k=' + have[sc]); });
+}
+function revokeLink(token) { var t = tokens_(); delete t[token]; PropertiesService.getScriptProperties().setProperty('TOKENS', JSON.stringify(t)); Logger.log('ยกเลิกแล้ว รัน makeLinks() เพื่อออกลิงก์ใหม่'); }
+function platOf_(v) { var p = String(v || '').toLowerCase().replace(/\s/g, ''); return p.indexOf('grab') >= 0 ? 0 : p.indexOf('line') >= 0 ? 1 : p.indexOf('shopee') >= 0 ? 2 : -1; }
+
+/** ข้อมูลตามลิงก์: กรองแถวตามแพลตฟอร์มของลิงก์ที่ฝั่งเซิร์ฟเวอร์ และลบคอลัมน์ชื่อออกก่อนส่ง (ชื่อจริงไม่ออกจาก Google) */
+function dataFor_(token) {
+  var sc = tokens_()[token];
+  if (sc === undefined || sc === null) return { ok: false, error: 'ลิงก์ไม่ถูกต้องหรือถูกยกเลิก' };
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+  var all = sh.getDataRange().getDisplayValues(), out = [all[0]], nos = [];
+  for (var i = 1; i < all.length; i++) {
+    var r = all[i]; if (!r.some(function (x) { return String(x).trim() !== ''; })) continue;
+    if (sc >= 0 && platOf_(r[7]) !== sc) continue;
+    r = r.slice(); r[1] = ''; out.push(r); nos.push(i);   // nos = เลขแถวข้อมูลในชีต (เริ่ม 1) ใช้เป็นรหัส R0001 ให้คงที่ทุกลิงก์
+  }
+  return { ok: true, scope: sc, table: out, rowNos: nos, at: nowBkk_() };
+}
+
 function doGet(e) {
   var a = (e && e.parameter && e.parameter.action) || 'count';
   var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
   if (!sh) return json_({ ok: false, error: 'ยังไม่ได้รัน setup()' });
+  if (a === 'data') return json_(dataFor_(String(e.parameter.k || '')));
   if (a === 'count') return json_({ ok: true, n: Math.max(0, sh.getLastRow() - 1) });
   if (a === 'export') {
     var key = PropertiesService.getScriptProperties().getProperty('READ_KEY');

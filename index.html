@@ -28,6 +28,7 @@
       <button class="btn icon" id="btnTheme" aria-label="สลับโหมดมืด/สว่าง"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg></button>
       <button class="btn" id="btnLogin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>เข้าสู่ระบบ <span class="dev">อยู่ระหว่างพัฒนา</span></button>
     </div>
+    <div class="logos" aria-label="หน่วยงานที่เกี่ยวข้อง"><img src="logo-healthyrider.png" alt="Healthy Rider"><img src="logo-thaihealth.png" alt="สำนักงานกองทุนสนับสนุนการสร้างเสริมสุขภาพ (สสส.)"></div>
   </div>
 </header>
 
@@ -70,7 +71,7 @@
     <article class="card c5"><header><h2>สิทธิสุขภาพกับการตรวจสุขภาพ</h2><p>ความถี่ในการตรวจสุขภาพ แยกตามสิทธิที่ใช้</p></header><div class="cv" style="height:300px"><canvas id="cRights" aria-label="กราฟแท่งซ้อนการตรวจสุขภาพตามสิทธิ" role="img"></canvas></div><div class="legend" id="lgRights"></div></article>
   </div>
   <div class="grid">
-    <article class="card c7"><header><h2>เปรียบเทียบตามแพลตฟอร์ม</h2><p>ร้อยละของไรเดอร์ในแต่ละตัวชี้วัด แถบสีเข้มคือสูงกว่าเพื่อนในแถว</p></header><div class="tw" id="heat"></div></article>
+    <article class="card c7"><header><h2>เปรียบเทียบตามแพลตฟอร์ม</h2><p>ร้อยละของไรเดอร์ในแต่ละตัวชี้วัด แถบสีคือค่าสูงสุดในแถว</p></header><div class="tw" id="heat"></div></article>
     <article class="card c5"><header><h2>จำนวนผู้ประเมินรายเดือน</h2><p>แท่งคือรายเดือนแยกแพลตฟอร์ม เส้นคือยอดสะสม</p></header><div class="cv" style="height:300px"><canvas id="cTime" aria-label="กราฟจำนวนผู้ประเมินรายเดือน" role="img"></canvas></div></article>
   </div>
   <div class="grid">
@@ -126,7 +127,7 @@
     <article class="card c8"><header><h2>ภาพรวม 6 มิติของฉัน</h2><p>คะแนนความเสี่ยง 1–3 เทียบกับค่าเฉลี่ยของไรเดอร์ทั้งหมด (ยิ่งออกนอกยิ่งเสี่ยง)</p></header>
       <div class="grid" style="margin:0"><div class="c6"><div class="cv" style="height:280px"><canvas id="cRadar" aria-label="เรดาร์หกมิติ" role="img"></canvas></div></div><div class="c6" id="meList"></div></div></article>
   </div>
-  <div class="grid"><article class="card c12"><header><h2>แผนพัฒนาระบบ</h2><p>GitHub Pages เป็นเว็บแบบคงที่ จึงต้องมีบริการหลังบ้านสำหรับล็อกอินและเก็บข้อมูลรายบุคคล</p></header>
+  <div class="grid"><article class="card c12"><header><h2>แผนพัฒนาระบบ</h2></header>
     <div class="road">
       <div class="card"><span class="tag">ระยะที่ 1 · พร้อมในแบบจำลองนี้</span><h3 style="margin-top:8px">แดชบอร์ดสาธารณะ + อัปโหลด Excel</h3><p class="note">ลิงก์ดูได้ทุกคน อัปโหลดไฟล์รูปแบบเดิม ระบบคำนวณและตรวจรูปแบบไฟล์ให้</p></div>
       <div class="card"><span class="tag">ระยะที่ 2</span><h3 style="margin-top:8px">ล็อกอินและสิทธิ์ผู้ใช้</h3><p class="note">ผู้ดูแลอัปเดตข้อมูล ผู้บริหารดูภาพรวม ไรเดอร์ดูเฉพาะของตนเอง (ใช้ Supabase หรือ Firebase ร่วมกับ GitHub Pages)</p></div>

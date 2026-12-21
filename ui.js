@@ -183,7 +183,7 @@
     let h = '<table class="heat"><thead><tr><th>ตัวชี้วัด</th>' + C.PLATS.map((p, i) => '<th>' + p + '<br><span class="muted">n=' + nf(by[i].length) + '</span></th>').join('') + '<th>รวม</th></tr></thead><tbody>';
     rows.forEach((r) => {
       const v = by.map((b) => (b.length >= 30 ? pc(r[1], b) : null)), ok = v.filter((x) => x != null), lo = Math.min(...ok), hi = Math.max(...ok);
-      h += '<tr><td>' + r[0] + '</td>' + v.map((x) => { if (x == null) return '<td class="muted">–</td>'; const t = hi > lo ? (x - lo) / (hi - lo) : 0; return '<td style="background:color-mix(in srgb,#EE7B30 ' + Math.round(t * 55) + '%,transparent)">' + p1(x) + '%</td>'; }).join('') + '<td>' + p1(pc(r[1], S.Dnp)) + '%</td></tr>';
+      h += '<tr><td>' + r[0] + '</td>' + v.map((x) => { if (x == null) return '<td class="muted">–</td>'; const top = hi > lo && x === hi; return '<td' + (top ? ' style="background:color-mix(in srgb,#EE7B30 45%,transparent);font-weight:600"' : '') + '>' + p1(x) + '%</td>'; }).join('') + '<td>' + p1(pc(r[1], S.Dnp)) + '%</td></tr>';
     });
     $('heat').innerHTML = h + '</tbody></table><p class="note">ตารางนี้ไม่ใช้ตัวกรองแพลตฟอร์ม เพื่อให้เปรียบเทียบกันได้ (ใช้ตัวกรองภาคและอาชีพ) ความต่างที่เห็นยังไม่ผ่านการทดสอบทางสถิติ ดูในมุมมองวิชาการ</p>';
   }
@@ -375,6 +375,17 @@
       }
       applyFilters();
     };
+    const EP = (window.ROT_CONFIG && window.ROT_CONFIG.endpoint) || '';
+    if (EP) {
+      if (!tk) noAccess();
+      else fetch(EP + (EP.indexOf('?') < 0 ? '?' : '&') + 'action=data&k=' + encodeURIComponent(tk)).then((r) => r.json()).then((j) => {
+        if (!j.ok) { if (/ลิงก์/.test(j.error || '')) noAccess(); else $('stat').textContent = 'โหลดข้อมูลไม่ได้: ' + (j.error || ''); return; }
+        const enc = C.encodeRows(j.table);
+        if (enc.problems.length) { $('stat').textContent = 'ข้อมูลใน Google Sheet รูปแบบไม่ตรงกับที่ระบบรองรับ: ' + enc.problems[0]; return; }
+        enc.rows.forEach((r, i) => { r[62] = (j.rowNos && j.rowNos[i]) || i + 1; });
+        apply({ version: 1, source: 'Google Sheet ' + (j.at || ''), provinces: enc.provinces, dates: enc.dates, rows: enc.rows, scope: j.scope });
+      }).catch(() => { $('stat').textContent = 'เชื่อมต่อ Google Sheet ไม่ได้ ลองรีเฟรชหน้านี้อีกครั้ง'; });
+    } else
     if (tk) fetch('d/' + tk + '.json').then((r) => { if (!r.ok) throw 0; return r.json(); }).then(apply).catch(noAccess);
     else fetch('data.json').then((r) => { if (!r.ok) throw 0; return r.json(); }).then(apply).catch(noAccess);
   }
