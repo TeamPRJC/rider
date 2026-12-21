@@ -362,6 +362,7 @@
     window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (['exec', 'academic', 'me'].includes(v) && v !== S.view) setView(v, false); });
     const v0 = location.hash.slice(1); if (['exec', 'academic', 'me'].includes(v0)) { S.view = v0; document.querySelectorAll('.view').forEach((x) => x.classList.toggle('on', x.id === 'v-' + v0)); document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === v0))); }
     const tk = (new URLSearchParams(location.search).get('k') || '').replace(/[^A-Za-z0-9_-]/g, '');
+    try { if (tk) sessionStorage.setItem('rot_k', tk); } catch (e) {}
     const noAccess = () => { document.body.innerHTML = '<div style="min-height:100vh;display:grid;place-items:center;font-family:inherit;text-align:center;padding:24px"><div><h1 style="margin:0 0 8px">ต้องใช้ลิงก์ที่ได้รับจากทีมงาน</h1><p style="color:#6b7280;margin:0">หน้านี้เปิดดูได้เฉพาะผู้ที่ได้รับลิงก์โดยตรง กรุณาติดต่อผู้ส่งลิงก์ให้</p></div></div>'; };
     const boot = $('boot');
     const bootOff = () => { if (!boot) return; clearTimeout(bootT); boot.classList.add('off'); setTimeout(() => boot.remove(), 500); };
